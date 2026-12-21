@@ -122,6 +122,8 @@
   .etfRow span:first-child{text-align:left;font-weight:800;}
   .etfRow.etfHead{font-size:10px;color:var(--sub);font-weight:700;padding:4px 2px;}
   .etfRow:last-child{border-bottom:none;}
+  .etfRow.etf-sel{background:var(--accent-soft);border-radius:8px;border-bottom-color:transparent;}
+  .etfRow.etf-sel span:first-child{color:var(--accent);}
   .signal{border-radius:12px;padding:11px 12px;margin:0 0 12px;font-size:13px;font-weight:800;text-align:center;line-height:1.4;}
   .signal.buy{background:#e7f7ee;color:#0f7a43;border:1px solid #b7e6ca;}
   .signal.watch{background:#fff7e6;color:#8a6d3b;border:1px solid #ffe2ad;}
@@ -391,7 +393,7 @@
   </div>
 
   <div class="sec" id="etfTable" style="margin:0 0 12px">
-    <h2 style="font-size:14px;margin:0 0 8px">🚀 핵심 ETF 현황 <span class="sub" style="font-size:10.5px;font-weight:400">(역대최고 대비)</span></h2>
+    <h2 style="font-size:14px;margin:0 0 8px">🚀 핵심 ETF 현황 <span class="sub" style="font-size:10.5px;font-weight:400">(역대최고 대비 · 탭하면 RSI 반영)</span></h2>
     <div class="etfRow etfHead"><span>종목</span><span>역대최고</span><span>현재가</span><span>고점대비</span></div>
     <div id="etfRows"><div class="sub" style="font-size:11px;padding:8px 0">불러오는 중…</div></div>
   </div>
@@ -413,9 +415,9 @@
     <span class="keylink" style="color:var(--sub)">비워두면 공개 프록시로 시도합니다. Worker 주소를 넣으면 안정적으로 작동합니다.</span>
   </div>
 
-  <div class="tickerSel" id="tickerSel"></div>
+  <div class="tickerSel" id="tickerSel" style="display:none"></div>
 
-  <div class="top">
+  <div class="top" id="singleTop" style="display:none">
     <div class="half"><div class="lbl">역대 최고가</div><div class="big" id="ath">—</div><div class="sub" id="athDate">—</div></div>
     <a class="half" id="priceLink" target="_blank" rel="noopener"><div class="lbl">현재 가격 <span class="ext">↗</span></div><div class="big" id="price">—</div><div class="sub" id="priceChg">—</div><div class="sub" id="priceExt" style="font-size:10px;margin-top:2px"></div></a>
     <div class="half"><div class="lbl">최고가 대비</div><div class="big" id="drawdown">—</div><div class="sub">고점 대비 낙폭</div></div>
@@ -424,7 +426,7 @@
   <div class="grid g3">
     <a class="card" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener"><div class="t">🧠 공포탐욕 <span class="ext">↗</span></div><div class="v" id="fng">—</div><div class="s" id="fngTxt">—</div></a>
     <a class="card" href="https://finance.yahoo.com/quote/%5EVIX" target="_blank" rel="noopener"><div class="t">⚡ VIX <span class="ext">↗</span></div><div class="v" id="vix">—</div><div class="s" id="vixTxt">—</div></a>
-    <a class="card" id="rsiLink" target="_blank" rel="noopener"><div class="t">📊 RSI(14) <span class="ext">↗</span></div><div class="v" id="rsi">—</div><div class="s">70↑/30↓</div></a>
+    <a class="card" id="rsiLink" target="_blank" rel="noopener"><div class="t">📊 <span id="rsiTicker">—</span> RSI <span class="ext">↗</span></div><div class="v" id="rsi">—</div><div class="s">70↑/30↓</div></a>
   </div>
 
   <div class="top tcompact" style="margin-top:12px;">
@@ -3719,11 +3721,22 @@ async function loadEtfTable(){
     }catch(e){ return {s, err:true}; }
   }));
   const f=v=>"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const cur=(typeof current!=="undefined")?current:"";
   box.innerHTML=rows.map(r=>{
-    if(r.err||isNaN(r.price)) return `<div class="etfRow"><span>${r.s}</span><span>—</span><span>지연</span><span>—</span></div>`;
+    const sel=r.s===cur?" etf-sel":"";
+    if(r.err||isNaN(r.price)) return `<div class="etfRow${sel}" data-sym="${r.s}" onclick="selectEtf('${r.s}')" style="cursor:pointer"><span>${r.s}</span><span>—</span><span>지연</span><span>—</span></div>`;
     const c=r.dd<=-20?"var(--red)":r.dd<=-10?"var(--amber)":"var(--ink)";
-    return `<div class="etfRow"><span>${r.s}</span><span>${f(r.ath)}</span><span>${f(r.price)}</span><span style="color:${c};font-weight:700">${r.dd.toFixed(1)}%</span></div>`;
+    return `<div class="etfRow${sel}" data-sym="${r.s}" onclick="selectEtf('${r.s}')" style="cursor:pointer"><span>${r.s}</span><span>${f(r.ath)}</span><span>${f(r.price)}</span><span style="color:${c};font-weight:700">${r.dd.toFixed(1)}%</span></div>`;
   }).join("");
+  var rt=document.getElementById("rsiTicker"); if(rt) rt.textContent=cur||"—";
+}
+function selectEtf(sym){
+  if(typeof current==="undefined") return;
+  current=sym; try{ localStorage.setItem("dip_ticker",sym); }catch(e){}
+  ["price","priceChg","ath","athDate","drawdown","rsi"].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent="—"; });
+  document.querySelectorAll("#etfRows .etfRow").forEach(function(r){ r.classList.toggle("etf-sel", r.getAttribute("data-sym")===sym); });
+  var rt=document.getElementById("rsiTicker"); if(rt) rt.textContent=sym;
+  if(typeof loadAll==="function") loadAll(true);
 }
 // ===== 아레스 베타 · 현금:주식 (구글시트 '아레스 베타 계산기' + Portfolio) =====
 var BETA=null, CASHSTOCK=null;
@@ -3731,7 +3744,7 @@ function extractBeta(rows){
   var norm=function(s){ return String(s==null?"":s).replace(/\s/g,""); };
   var below=function(labelNorm){ for(var r=0;r<rows.length;r++){ var row=rows[r]||[]; for(var c=0;c<row.length;c++){ if(norm(row[c]).includes(labelNorm)){ for(var rr=r+1;rr<Math.min(rows.length,r+3);rr++){ var v=rows[rr]&&rows[rr][c]; if(v!=null&&String(v).trim()) return String(v).trim(); } } } } return ""; };
   var findCell=function(pred){ for(var r=0;r<rows.length;r++){ var row=rows[r]||[]; for(var c=0;c<row.length;c++){ var t=String(row[c]==null?"":row[c]); if(pred(t)) return t.trim(); } } return ""; };
-  var beta=parseFloat(below("합산베타"));
+  var beta=parseFloat(below("합산베타(5"));
   var verdict=below("판정");
   var cashPct=parseFloat(String(below("현금비중(합산)")||below("현금비중")).replace(/[%\s,]/g,""));
   var targetNote=findCell(function(s){ return s.includes("아레스 단독")||s.includes("목표 1.5"); });
@@ -3750,7 +3763,7 @@ function extractBeta(rows){
 async function loadAresCard(){
   if(typeof csvUrl==="undefined" || !csvUrl) return;
   var base=csvUrl.split("/pub")[0];
-  try{ var bt=await fetchCsv(base+"/pub?gid=588602521&single=true&output=csv"); BETA=extractBeta(parseCSV(bt)); }catch(e){}
+  try{ var bt=await fetchCsv(base+"/pub?gid=588700001&single=true&output=csv"); BETA=extractBeta(parseCSV(bt)); }catch(e){}
   try{
     if(window.PORT && PORT.total>0){ CASHSTOCK={cash:PORT.cash||0, total:PORT.total}; }
     else{ var pt=await fetchCsv(csvUrl); var rows0=parseCSV(pt); var hold=extractHoldings(rows0); var total=(hold.items||[]).reduce(function(s,x){return s+x.v;},0); CASHSTOCK={cash:extractCash(rows0)||0, total:total}; }
