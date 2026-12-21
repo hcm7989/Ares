@@ -1947,6 +1947,10 @@ function parseCSV(text){
   return rows;
 }
 function pnum(x){ return parseFloat(String(x==null?"":x).replace(/[,$₩\s]/g,"")); }
+// ▲(상승)=양수, ▼(하락)=음수. 퍼센트/수익률 문자열의 부호를 정규화해 숫자로 반환
+function signNum(x){ let t=String(x==null?"":x).trim(); if(!t) return NaN; t=t.replace(/[▲△]/g,"").replace(/[▼▽]/g,"-"); t=t.replace(/[%,\s₩$]/g,""); const n=parseFloat(t); return isNaN(n)?NaN:n; }
+// 셀 안 어디든 들어있는 큰 금액(숫자) 추출 (예: "현금 비중 · 14,636,022원")
+function embNum(x){ const m=String(x==null?"":x).replace(/,/g,"").match(/-?\d+(?:\.\d+)?/); return m?parseFloat(m[0]):NaN; }
 const TICK=/^[A-Za-z]{1,6}$/;
 function extractHoldings(rows){
   const nameN=["계좌명","종목명","종목","티커","symbol","ticker","자산명","name"];
@@ -2106,20 +2110,26 @@ function extractAccountFinancials(rows){
   return map;
 }
 function extractSummary(rows){
-  const findRight=(label)=>{
-    for(let r=0;r<rows.length;r++) for(let c=0;c<rows[r].length;c++){
-      if((rows[r][c]||"").toString().trim()===label){
-        for(let k=c+1;k<rows[r].length;k++){ const nv=(rows[r][k]||"").toString().trim(); if(nv) return nv; }
+  const norm=s=>String(s==null?"":s).replace(/\s/g,"");
+  // 라벨 셀을 찾아 '아래 칸 우선, 없으면 오른쪽 칸' 값을 ▲/▼→+/- 정규화해 반환 (2027 세로형 요약 대응)
+  const pfVal=(labelNorm)=>{
+    for(let r=0;r<rows.length;r++) for(let c=0;c<(rows[r]||[]).length;c++){
+      if(norm(rows[r][c]).includes(labelNorm)){
+        const clean=v=>String(v==null?"":v).trim().replace(/[▲△]/g,"+").replace(/[▼▽]/g,"-");
+        const ok=v=>{ const t=String(v==null?"":v).trim(); return t && /\d/.test(t); };
+        for(let rr=r+1;rr<Math.min(rows.length,r+3);rr++){ const v=rows[rr]&&rows[rr][c]; if(ok(v)) return clean(v); }
+        for(let k=c+1;k<rows[r].length;k++){ const v=rows[r][k]; if(ok(v)) return clean(v); }
+        return "";
       }
     }
     return "";
   };
   const metrics={
-    "총수익률":findRight("총 수익률"),
-    "총평가손익":findRight("총 평가 손익"),
-    "총수익":findRight("26년 총 수익"),
-    "주식수익":findRight("26년 주식 수익"),
-    "무매수익":findRight("무매수익")
+    "총수익률":pfVal("총수익률"),
+    "총평가손익":pfVal("총평가손익"),
+    "총수익":pfVal("26년총평가손익"),
+    "주식수익":pfVal("26년주식수익"),
+    "무매수익":pfVal("26년무매수익")
   };
   const mm={};
   for(let r=0;r<rows.length;r++) for(let c=0;c<rows[r].length;c++){
@@ -2127,20 +2137,40 @@ function extractSummary(rows){
     if(m){ const mon=+m[1]; const val=rows[r+1]?rows[r+1][c]:""; mm[mon]=pnum(val)||0; }
   }
   const months=[]; for(let i=1;i<=12;i++) months.push({m:i, v:mm[i]||0});
-  return {metrics, months};
+  // 벤치마크: Portfolio의 "2026 SPY/QQQ/QLD (YTD)" 라벨 오른쪽 값
+  const bench={};
+  for(let r=0;r<rows.length;r++) for(let c=0;c<(rows[r]||[]).length;c++){
+    const mt=String(rows[r][c]==null?"":rows[r][c]).trim().match(/20\d\d\s*(SPY|QQQ|QLD)/i);
+    if(mt){ for(let k=c+1;k<Math.min(rows[r].length,c+3);k++){ const n=signNum(rows[r][k]); if(!isNaN(n)){ bench[mt[1].toUpperCase()]=n; break; } } }
+  }
+  return {metrics, months, bench};
 }
 function extractLiquid(rows){
-  // Portfolio 탭 L16:M16 (0-index: row 15, col 11) 병합셀 = 즉시가용자산 금액
-  var r=rows&&rows[15]; if(!r) return null;
-  var v=pnum(r[11]); if(!(v>0)) v=pnum(r[12]);
-  return (v>0)?v:null;
+  // Portfolio '즉시 가용 자산' 라벨 아래 금액 + 그 아래 포함계좌 설명을 읽는다
+  for(let r=0;r<rows.length;r++) for(let c=0;c<(rows[r]||[]).length;c++){
+    const nb=(rows[r][c]||"").toString().replace(/\s/g,"");
+    if(nb.includes("즉시가용")){
+      let amt=null, note="";
+      for(let rr=r+1;rr<Math.min(rows.length,r+4);rr++){
+        const cell=rows[rr]&&rows[rr][c]; if(cell==null) continue;
+        const v=embNum(cell);
+        if(amt==null && v>10000){ amt=v; continue; }
+        if(amt!=null && isNaN(embNum(cell)) && String(cell).trim()){ note=String(cell).trim(); break; }
+      }
+      if(amt==null){ for(let k=c+1;k<rows[r].length;k++){ const v=embNum(rows[r][k]); if(v>10000){ amt=v; break; } } }
+      if(amt!=null) return {v:amt, note:note};
+    }
+  }
+  return null;
 }
 function extractCash(rows){
-  // Portfolio 시트의 "현금 비중" 오른쪽 금액을 총 현금으로 사용
+  // Portfolio '현금 비중' 셀(병합: "현금 비중 · 14,636,022원")에서 금액 추출
   for(let r=0;r<rows.length;r++) for(let c=0;c<rows[r].length;c++){
-    const cell=(rows[r][c]||"").toString().replace(/\s/g,"");
-    if(cell.includes("현금비중")){
-      for(let k=c+1;k<rows[r].length;k++){ const v=pnum(rows[r][k]); if(v>0) return v; }
+    const cell=(rows[r][c]||"").toString();
+    if(cell.replace(/\s/g,"").includes("현금비중")){
+      const self=embNum(cell); if(self>10000) return self;              // 같은 셀 안 금액
+      for(let k=c+1;k<rows[r].length;k++){ const v=embNum(rows[r][k]); if(v>10000) return v; } // 오른쪽
+      for(let rr=r+1;rr<Math.min(rows.length,r+3);rr++){ const v=embNum(rows[rr]&&rows[rr][c]); if(v>10000) return v; } // 아래
     }
   }
   return 0;
@@ -2247,12 +2277,8 @@ function extractHistory(rows){
     const u2n = u2!=null ? pnum(u2) : NaN;
     out.dayRetU2 = isNaN(u2n) ? null : u2n;
   }catch(e){ out.dayRetU2=null; }
-  // X1805(주식수익) / X1863(26년 총수익) 셀 직접 참조 (행1805=index1804, X=index23)
-  const pcell=v=>{ if(v==null) return null; let t=String(v).trim(); if(!t) return null;
-    const neg=/^\(.*\)$/.test(t)||/^[\\\-−–]/.test(t);
-    const n=parseFloat(t.replace(/[^0-9.]/g,'')); if(isNaN(n)) return null; return neg?-n:n; };
-  try{ out.stockProfitX=pcell(rows[1804]&&rows[1804][23]); }catch(e){ out.stockProfitX=null; }
-  try{ out.totalProfit26X=pcell(rows[1862]&&rows[1862][23]); }catch(e){ out.totalProfit26X=null; }
+  // 주식수익/총수익은 Portfolio 요약(extractSummary)에서 직접 읽으므로 History 고정셀 참조는 사용하지 않음
+  out.stockProfitX=null; out.totalProfit26X=null;
   // 벤치마크: "2026 SPY/QQQ/QLD" 라벨 오른쪽 셀의 수익률(%) (예: Z1472 라벨 → AA1472)
   out.bench={};
   try{
@@ -2335,7 +2361,8 @@ async function loadPortfolio(){
     });
     const cashAmt=extractCash(rows0)||sres.cash||0;
     if(cashAmt>0) (th["현금"]=th["현금"]||{t:"현금",v:0}).v+=cashAmt;
-    PORT={accounts:h.slice(), total, cur, summ, history:hist, byAcc:sres.byAcc, byTicker:Object.values(tick), byTheme:Object.values(th), cash:cashAmt, xirrSheet:extractXirrSheet(rows0), deposits2026:extractDeposits2026(rows0), yearStart:extractYearStart(rows0), acctFin:extractAccountFinancials(rows0), liq:extractLiquid(rows0)};
+    const lq=extractLiquid(rows0);
+    PORT={accounts:h.slice(), total, cur, summ, history:hist, byAcc:sres.byAcc, byTicker:Object.values(tick), byTheme:Object.values(th), cash:cashAmt, xirrSheet:extractXirrSheet(rows0), deposits2026:extractDeposits2026(rows0), yearStart:extractYearStart(rows0), acctFin:extractAccountFinancials(rows0), liq:lq?lq.v:null, liqNote:lq?lq.note:""};
     try{ window.PORT=PORT; }catch(e){}
     drawHero(); drawAsset(); drawMonthly(); drawPort(); drawQuotes(); renderAcctDash();
     st.textContent="업데이트 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
@@ -2354,14 +2381,14 @@ function setMode(m){
 }
 function chgSpan(s){
   const t=String(s||"").trim();
-  if(!t||t==="0%"||t==="0") return '<b style="color:var(--sub)">-</b>';
-  const neg=t.startsWith("-");
+  if(!t||t==="0%"||t==="0"||t==="-") return '<b style="color:var(--sub)">-</b>';
+  const neg=/^[-−–▼▽]/.test(t);
   return `<b style="color:${neg?'var(--blue)':'var(--red)'}">${t}</b>`;
 }
 function mchip(lab,s){
   const t=String(s||"").trim();
-  const inner = (!t||t==="0%"||t==="0") ? '<b style="color:var(--sub)">-</b>'
-    : `<b style="color:${t.startsWith("-")?'var(--blue)':'var(--red)'}">${t}</b>`;
+  const inner = (!t||t==="0%"||t==="0"||t==="-") ? '<b style="color:var(--sub)">-</b>'
+    : `<b style="color:${/^[-−–▼▽]/.test(t)?'var(--blue)':'var(--red)'}">${t}</b>`;
   return `<span class="mchip">${lab} ${inner}</span>`;
 }
 function highlightRow(name){
@@ -2536,7 +2563,7 @@ function renderAcctDash(){
   var parseRet=function(x){
     var fin=PORT.acctFin && PORT.acctFin[x.t.replace(/\s/g,"")];
     if(fin && fin.retPct!=null && isFinite(fin.retPct)) return fin.retPct;
-    var r=parseFloat(String(x.ret==null?"":x.ret).replace(/[%\s,]/g,""));
+    var r=signNum(x.ret);
     return isNaN(r)?null:r;
   };
   // '2026 연초 총자산' 등 실제 계좌가 아닌 기준값 행은 제외
@@ -2585,7 +2612,7 @@ function renderAcctDash(){
     if(liqSum>0) cards+='<div class="acctCard liqCard">'+
       '<div class="liqTop"><span class="liqLabel">⚡ 즉시가용자산 <span class="qhelp" onclick="toggleLiqHelp(event)">?</span></span>'+
       '<span class="liqVal">'+PORT.cur+Math.round(liqSum).toLocaleString("en-US")+'</span></div>'+
-      '<div class="liqHelp" id="liqHelp" style="display:none">포함 계좌: 키움2(하창만) · 키움(하연우) · 금 · 비트코인 · 삼성(안진국내주식)</div></div>';
+      '<div class="liqHelp" id="liqHelp" style="display:none">포함: '+((PORT.liqNote&&String(PORT.liqNote).trim())||'미주(만)·연우·국내/유럽(진)·비트·금')+'</div></div>';
     grid.innerHTML=cards;
   }
   renderRebal();
@@ -2741,7 +2768,7 @@ function drawHero(){
       `<div class="chR"><div class="cmini2"><span>주식수익</span><b style="color:${sc(m["주식수익"])}">${M(m["주식수익"])}</b></div>`+
       `<div class="cmini2"><span>무한매수</span><b style="color:${sc(m["무매수익"])}">${M(m["무매수익"])}</b></div></div></div>`
   ].concat((()=>{
-    const B=(PORT.history&&PORT.history.bench)||{}; const ks=["SPY","QQQ","QLD"].filter(k=>B[k]!=null);
+    const SB=(PORT.summ&&PORT.summ.bench)||{}; const B=(Object.keys(SB).length?SB:((PORT.history&&PORT.history.bench)||{})); const ks=["SPY","QQQ","QLD"].filter(k=>B[k]!=null);
     if(!ks.length) return [];
     const bc=v=>v<0?'var(--blue)':v>0?'var(--red)':'var(--ink)';
     return [`<div class="chip" style="padding:8px 13px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">2026 벤치마크 (YTD)</span><span style="display:flex;gap:10px">`+
