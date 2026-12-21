@@ -107,6 +107,17 @@
   .idx .p{font-size:12.5px;font-weight:800;margin-top:3px;white-space:nowrap;}
   .idx .c{font-size:9.5px;font-weight:700;margin-top:1px;white-space:nowrap;}
   .idx .ext{font-size:8px;}
+  .csBar{position:relative;display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line);}
+  .csBar>div{height:100%;}
+  .csTarget{position:absolute;top:-3px;bottom:-3px;left:70%;width:2px;background:var(--ink);border-radius:2px;}
+  .calbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11.5px;background:var(--fill);border-radius:12px;padding:8px 12px;margin:12px 0;text-decoration:none;color:var(--ink);}
+  .calbar .cs{color:var(--sub);}
+  .top.tcompact .half{padding:8px 4px;}
+  .top.tcompact .big{font-size:16px;}
+  .top.tcompact .lbl{font-size:10px;margin-bottom:3px;}
+  .top.tcompact .sub{font-size:9px;margin-top:2px;}
+  .grid.g3{grid-template-columns:repeat(3,1fr);gap:8px;}
+  .grid.g3 .card{padding:12px 6px;min-height:92px;}
   .signal{border-radius:12px;padding:11px 12px;margin:0 0 12px;font-size:13px;font-weight:800;text-align:center;line-height:1.4;}
   .signal.buy{background:#e7f7ee;color:#0f7a43;border:1px solid #b7e6ca;}
   .signal.watch{background:#fff7e6;color:#8a6d3b;border:1px solid #ffe2ad;}
@@ -341,12 +352,38 @@
     🔔 알림 조건 · 매수: RSI≤35 · 공포탐욕≤25 · VIX≥40 &nbsp;/&nbsp; 경계: RSI≥70 · 공포탐욕≥75
   </div>
 
+  <div class="sec" id="aresCard" style="margin:0 0 12px;display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 style="font-size:15px;margin:0">🛡️ 아레스 현황</h2>
+      <span id="aresBetaBadge" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px"></span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:5px">
+      <span>현금 <b id="csCash" style="color:var(--ink)">—</b></span>
+      <span style="font-weight:700;color:var(--accent)">목표 주식 70 : 현금 30</span>
+      <span>주식 <b id="csStock" style="color:var(--ink)">—</b></span>
+    </div>
+    <div class="csBar"><div id="csStockSeg"></div><div id="csCashSeg"></div><div class="csTarget"></div></div>
+    <div id="csNote" class="sub" style="font-size:11px;margin-top:6px;text-align:center"></div>
+    <div style="display:flex;gap:10px;margin-top:12px">
+      <div style="flex:1;background:var(--fill);border-radius:12px;padding:10px 12px;text-align:center">
+        <div class="sub" style="font-size:11px;margin:0">아레스 합산 베타</div>
+        <div id="aresBeta" style="font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.5px;line-height:1.2">—</div>
+        <div class="sub" style="font-size:10.5px;margin:0" id="aresBetaTarget">목표 1.5~2.0</div>
+      </div>
+      <div style="flex:1.3;background:var(--fill);border-radius:12px;padding:10px 12px">
+        <div class="sub" style="font-size:11px;margin:0">적정성 피드백</div>
+        <div id="aresVerdict" style="font-size:13px;font-weight:700;margin-top:3px">—</div>
+        <div id="aresFeedback" class="sub" style="font-size:10.5px;margin-top:3px;line-height:1.4"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="idxbar" id="idxbar">
-    <a class="idx" href="https://finance.yahoo.com/quote/%5EKS11" target="_blank" rel="noopener"><div class="n">코스피 <span class="ext">↗</span></div><div class="p" id="idx_KS11">—</div><div class="c" id="idxc_KS11"></div></a>
-    <a class="idx" href="https://finance.yahoo.com/quote/%5ENDX" target="_blank" rel="noopener"><div class="n">나스닥100 <span class="ext">↗</span></div><div class="p" id="idx_NDX">—</div><div class="c" id="idxc_NDX"></div></a>
-    <a class="idx" href="https://finance.yahoo.com/quote/%5EGSPC" target="_blank" rel="noopener"><div class="n">S&P500 <span class="ext">↗</span></div><div class="p" id="idx_GSPC">—</div><div class="c" id="idxc_GSPC"></div></a>
-    <a class="idx" href="https://finance.yahoo.com/quote/KRW=X" target="_blank" rel="noopener"><div class="n">원/달러 <span class="ext">↗</span></div><div class="p" id="idx_USDKRW">—</div><div class="c" id="idxc_USDKRW"></div></a>
-    <a class="idx" href="https://finance.yahoo.com/quote/JPYKRW=X" target="_blank" rel="noopener"><div class="n">원/100엔 <span class="ext">↗</span></div><div class="p" id="idx_JPYKRW">—</div><div class="c" id="idxc_JPYKRW"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/SPY" target="_blank" rel="noopener"><div class="n">SPY <span class="ext">↗</span></div><div class="p" id="idx_SPY">—</div><div class="c" id="idxc_SPY"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/QQQ" target="_blank" rel="noopener"><div class="n">QQQ <span class="ext">↗</span></div><div class="p" id="idx_QQQ">—</div><div class="c" id="idxc_QQQ"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/SOXL" target="_blank" rel="noopener"><div class="n">SOXL <span class="ext">↗</span></div><div class="p" id="idx_SOXL">—</div><div class="c" id="idxc_SOXL"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/TQQQ" target="_blank" rel="noopener"><div class="n">TQQQ <span class="ext">↗</span></div><div class="p" id="idx_TQQQ">—</div><div class="c" id="idxc_TQQQ"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/QLD" target="_blank" rel="noopener"><div class="n">QLD <span class="ext">↗</span></div><div class="p" id="idx_QLD">—</div><div class="c" id="idxc_QLD"></div></a>
   </div>
 
   <div class="keybar" id="keybar">
@@ -374,17 +411,13 @@
     <div class="half"><div class="lbl">최고가 대비</div><div class="big" id="drawdown">—</div><div class="sub">고점 대비 낙폭</div></div>
   </div>
 
-  <div class="grid">
-    <a class="card" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener"><div class="t">🧠 CNN 공포탐욕 <span class="ext">↗</span></div><div class="v" id="fng">—</div><div class="s" id="fngTxt">—</div></a>
-    <a class="card" href="https://finance.yahoo.com/quote/%5EVIX" target="_blank" rel="noopener"><div class="t">⚡ VIX 변동성 <span class="ext">↗</span></div><div class="v" id="vix">—</div><div class="s" id="vixTxt">—</div></a>
-    <a class="card" id="rsiLink" target="_blank" rel="noopener"><div class="t">📊 RSI (14) <span class="ext">↗</span></div><div class="v" id="rsi">—</div><div class="s">70↑과매수 / 30↓과매도</div></a>
-    <a class="card" id="calCard" href="https://tradingeconomics.com/united-states/calendar" target="_blank" rel="noopener">
-      <div class="t">📅 미국 중요 발표 <span class="ext">↗</span></div>
-      <div class="v" id="calDday" style="color:var(--red)">—</div>
-      <div class="s" id="calEvent">불러오는 중…</div></a>
+  <div class="grid g3">
+    <a class="card" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener"><div class="t">🧠 공포탐욕 <span class="ext">↗</span></div><div class="v" id="fng">—</div><div class="s" id="fngTxt">—</div></a>
+    <a class="card" href="https://finance.yahoo.com/quote/%5EVIX" target="_blank" rel="noopener"><div class="t">⚡ VIX <span class="ext">↗</span></div><div class="v" id="vix">—</div><div class="s" id="vixTxt">—</div></a>
+    <a class="card" id="rsiLink" target="_blank" rel="noopener"><div class="t">📊 RSI(14) <span class="ext">↗</span></div><div class="v" id="rsi">—</div><div class="s">70↑/30↓</div></a>
   </div>
 
-  <div class="top" style="margin-top:12px;">
+  <div class="top tcompact" style="margin-top:12px;">
     <a class="half" href="https://fred.stlouisfed.org/series/DGS10" target="_blank" rel="noopener"><div class="lbl">📈 10년 국채 <span class="ext">↗</span></div><div class="big" id="tnx">—</div><div class="sub">10년물 금리</div></a>
     <a class="half" href="https://fred.stlouisfed.org/series/DGS30" target="_blank" rel="noopener"><div class="lbl">📈 30년 국채 <span class="ext">↗</span></div><div class="big" id="thirty">—</div><div class="sub">30년물 금리</div></a>
     <a class="half" href="https://fred.stlouisfed.org/series/DGS2" target="_blank" rel="noopener"><div class="lbl">📈 2년 국채 <span class="ext">↗</span></div><div class="big" id="two">—</div><div class="sub">2년물 금리</div></a>
@@ -409,6 +442,13 @@
     </div>
   </div>
 
+  <a class="calbar" id="calCard" href="https://tradingeconomics.com/united-states/calendar" target="_blank" rel="noopener">
+    <span>📅 미국 중요 발표</span>
+    <span id="calDday" style="color:var(--red);font-weight:800">—</span>
+    <span id="calEvent" class="cs">불러오는 중…</span>
+    <span class="cs">↗</span>
+  </a>
+
   <div class="foot">
     <div><span id="statusDot" class="dot" style="background:var(--sub)"></span><span id="status">API 키를 입력하면 시작됩니다.</span></div>
     <div class="footrow">
@@ -429,6 +469,11 @@
   </div><!-- /tabHome -->
 
   <div id="tabStrat" style="display:none">
+
+    <div class="sec" id="betaDash">
+      <h2>🛡️ 아레스 베타 현황 <span class="sub" style="font-size:11px;font-weight:400">(구글시트 자동 연동)</span></h2>
+      <div id="betaDashBody"><div class="sub">포트폴리오 탭을 열거나 메인에서 새로고침하면 베타값을 불러옵니다.</div></div>
+    </div>
 
     <div class="sec">
       <h2>🎯 아레스 베타 투자법 핵심</h2>
@@ -1894,6 +1939,7 @@ function showTab(t){
   document.getElementById("tabBtnFire").classList.toggle("on",t==="fire");
   window.scrollTo(0,0);
   if(t==="port") loadPortfolio();
+  if(t==="strat"){ if(!BETA && typeof loadAresCard==="function" && csvUrl) loadAresCard(); else renderBetaDash(); }
   if(t==="map") loadMap();
   if(t==="fire"){ if((typeof PORT==="undefined"||!PORT) && csvUrl){ try{ loadPortfolio().then(()=>drawFire()); }catch(e){} } drawFire(); }
 }
@@ -2365,6 +2411,7 @@ async function loadPortfolio(){
     PORT={accounts:h.slice(), total, cur, summ, history:hist, byAcc:sres.byAcc, byTicker:Object.values(tick), byTheme:Object.values(th), cash:cashAmt, xirrSheet:extractXirrSheet(rows0), deposits2026:extractDeposits2026(rows0), yearStart:extractYearStart(rows0), acctFin:extractAccountFinancials(rows0), liq:lq?lq.v:null, liqNote:lq?lq.note:""};
     try{ window.PORT=PORT; }catch(e){}
     drawHero(); drawAsset(); drawMonthly(); drawPort(); drawQuotes(); renderAcctDash();
+    try{ CASHSTOCK={cash:PORT.cash||0,total:PORT.total}; renderAresCard(); if(!BETA && typeof loadAresCard==="function") loadAresCard(); }catch(e){}
     st.textContent="업데이트 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
     document.getElementById("csvbar").style.display="none";
   }catch(e){ st.textContent="오류: "+e.message+" (웹 게시·공개 설정 확인)"; }
@@ -3221,9 +3268,13 @@ async function loadBonds(){
   document.getElementById("two").textContent=fmt(y2,2)+"%";  document.getElementById("two").style.color="var(--green)";
   const sp=y10-y2, se=document.getElementById("spread");
   se.textContent=(isNaN(sp)?"—":(sp>=0?"+":"")+fmt(sp,2)+"%p");
-  se.style.color=sp<0?"var(--red)":"var(--ink)";
+  let smsg;
+  if(isNaN(sp)){ smsg="—"; se.style.color="var(--ink)"; }
+  else if(sp<0){ smsg="⚠ 역전(침체 경계)"; se.style.color="var(--red)"; }
+  else if(sp<0.05){ smsg="⚠ 평탄화 경계 — 0.05%p 미만"; se.style.color="var(--amber)"; }
+  else { smsg="정상(비역전)"; se.style.color="var(--ink)"; }
   const asof=row&&row.date?String(row.date).slice(5).replace("-","/"):"";
-  document.getElementById("spreadTxt").textContent=(sp<0?"⚠ 역전(침체 경계)":"정상(비역전)")+(asof?` · ${asof} 기준`:"");
+  document.getElementById("spreadTxt").textContent=smsg+(asof?` · ${asof} 기준`:"");
 }
 
 // 미국 중요 경제 발표 D-day (FMP 캘린더, 하루 캐시)
@@ -3383,11 +3434,11 @@ function paintFNG(s,r,cached){
 
 // 상단 지수 띠 (야후 파이낸스 — Worker 경유, 없으면 공개 프록시)
 const IDX=[
-  {sym:"^KS11",    id:"KS11",  dec:2},
-  {sym:"^NDX",     id:"NDX",   dec:2},
-  {sym:"^GSPC",    id:"GSPC",  dec:2},
-  {sym:"KRW=X",    id:"USDKRW",dec:1},
-  {sym:"JPYKRW=X", id:"JPYKRW",dec:1, mult:100}
+  {sym:"SPY",  id:"SPY",  dec:2},
+  {sym:"QQQ",  id:"QQQ",  dec:2},
+  {sym:"SOXL", id:"SOXL", dec:2},
+  {sym:"TQQQ", id:"TQQQ", dec:2},
+  {sym:"QLD",  id:"QLD",  dec:2}
 ];
 function idxProxy(u){
   return wkUrl ? (wkUrl+(wkUrl.includes("?")?"&":"?")+"url="+encodeURIComponent(u))
@@ -3641,8 +3692,90 @@ let mapRz;
 window.addEventListener("resize",()=>{ if(MAP_TILES && document.getElementById("tabMap").style.display!=="none"){ clearTimeout(mapRz); mapRz=setTimeout(()=>renderTreemap(MAP_TILES),200); } });
 
 let loading=false;
+// ===== 아레스 베타 · 현금:주식 (구글시트 '아레스 베타 계산기' + Portfolio) =====
+var BETA=null, CASHSTOCK=null;
+function extractBeta(rows){
+  var norm=function(s){ return String(s==null?"":s).replace(/\s/g,""); };
+  var below=function(labelNorm){ for(var r=0;r<rows.length;r++){ var row=rows[r]||[]; for(var c=0;c<row.length;c++){ if(norm(row[c]).includes(labelNorm)){ for(var rr=r+1;rr<Math.min(rows.length,r+3);rr++){ var v=rows[rr]&&rows[rr][c]; if(v!=null&&String(v).trim()) return String(v).trim(); } } } } return ""; };
+  var findCell=function(pred){ for(var r=0;r<rows.length;r++){ var row=rows[r]||[]; for(var c=0;c<row.length;c++){ var t=String(row[c]==null?"":row[c]); if(pred(t)) return t.trim(); } } return ""; };
+  var beta=parseFloat(below("합산베타"));
+  var verdict=below("판정");
+  var cashPct=parseFloat(String(below("현금비중(합산)")||below("현금비중")).replace(/[%\s,]/g,""));
+  var targetNote=findCell(function(s){ return s.includes("아레스 단독")||s.includes("목표 1.5"); });
+  var am=targetNote.match(/단독\s*([\d.]+)/); var aresOnly=am?am[1]:null;
+  var stress=findCell(function(s){ return s.includes("시장")&&s.includes("자산"); });
+  // 계좌별 베타
+  var accHdr=-1;
+  for(var r=0;r<rows.length;r++){ if((rows[r]||[]).some(function(c){ return norm(c).includes("계좌베타"); })){ accHdr=r; break; } }
+  var accounts=[];
+  if(accHdr>=0){ for(var r2=accHdr+1;r2<rows.length;r2++){ var row=rows[r2]||[]; var g=String(row[1]==null?"":row[1]).trim(); if(/합계/.test(g)) break; if(/^\d+\./.test(g)){ accounts.push({no:g, acct:String(row[2]||"").trim(), weight:String(row[3]||"").trim(), beta:parseFloat(row[8])}); } } }
+  // 베타 기준표 (idx12 종목, idx13 베타)
+  var table=[];
+  for(var r3=0;r3<rows.length;r3++){ var row3=rows[r3]||[]; var nm=String(row3[12]==null?"":row3[12]).trim(); var bv=parseFloat(row3[13]); if(nm && nm!=="티커 / 종목" && isFinite(bv)) table.push({name:nm, beta:bv}); }
+  return {beta:isFinite(beta)?beta:null, verdict:verdict, cashPct:isFinite(cashPct)?cashPct:null, aresOnly:aresOnly, stress:stress, accounts:accounts, table:table};
+}
+async function loadAresCard(){
+  if(typeof csvUrl==="undefined" || !csvUrl) return;
+  var base=csvUrl.split("/pub")[0];
+  try{ var bt=await fetchCsv(base+"/pub?gid=588602521&single=true&output=csv"); BETA=extractBeta(parseCSV(bt)); }catch(e){}
+  try{
+    if(window.PORT && PORT.total>0){ CASHSTOCK={cash:PORT.cash||0, total:PORT.total}; }
+    else{ var pt=await fetchCsv(csvUrl); var rows0=parseCSV(pt); var hold=extractHoldings(rows0); var total=(hold.items||[]).reduce(function(s,x){return s+x.v;},0); CASHSTOCK={cash:extractCash(rows0)||0, total:total}; }
+  }catch(e){}
+  renderAresCard(); renderBetaDash();
+}
+function renderAresCard(){
+  var el=document.getElementById("aresCard"); if(!el) return; var shown=false;
+  if(CASHSTOCK && CASHSTOCK.total>0){
+    shown=true;
+    var cashPct=CASHSTOCK.cash/CASHSTOCK.total*100, stockPct=100-cashPct;
+    document.getElementById("csCash").textContent=cashPct.toFixed(1)+"%";
+    document.getElementById("csStock").textContent=stockPct.toFixed(1)+"%";
+    document.getElementById("csStockSeg").style.cssText="width:"+stockPct.toFixed(1)+"%;background:var(--accent)";
+    document.getElementById("csCashSeg").style.cssText="width:"+cashPct.toFixed(1)+"%;background:var(--amber)";
+    var cn=document.getElementById("csNote");
+    if(cashPct<30){ cn.textContent="현금 "+cashPct.toFixed(1)+"% · 목표 30% 대비 "+(30-cashPct).toFixed(1)+"%p 부족 — 현금 확보 권장"; cn.style.color="var(--amber)"; }
+    else{ cn.textContent="현금 "+cashPct.toFixed(1)+"% · 목표 30% 충족"; cn.style.color="var(--green)"; }
+  }
+  if(BETA && BETA.beta!=null){
+    shown=true; var b=BETA.beta;
+    var col=b>2.0?"var(--red)":b>=1.5?"var(--green)":"var(--blue)";
+    document.getElementById("aresBeta").textContent=b.toFixed(2);
+    document.getElementById("aresBetaTarget").textContent="목표 1.5~2.0"+(BETA.aresOnly?" · 단독 "+BETA.aresOnly:"");
+    var vd=document.getElementById("aresVerdict"); vd.textContent=BETA.verdict||""; vd.style.color=col;
+    var fb=b>2.0?"목표(2.0) 초과 — 변동성 과다, 레버리지 축소 고려":b>=1.5?"목표 범위(1.5~2.0) — 적정":"목표(1.5) 미만 — 다소 보수적";
+    document.getElementById("aresFeedback").textContent=fb+(BETA.stress?" · "+BETA.stress:"");
+    var bg=document.getElementById("aresBetaBadge"); bg.textContent="β "+b.toFixed(2);
+    bg.style.background=b>2.0?"rgba(240,68,82,.15)":b>=1.5?"rgba(0,196,113,.15)":"rgba(49,130,246,.15)";
+    bg.style.color=col;
+  }
+  if(shown) el.style.display="block";
+}
+function renderBetaDash(){
+  var el=document.getElementById("betaDashBody"); if(!el || !BETA || BETA.beta==null) return;
+  var b=BETA.beta, col=b>2.0?"var(--red)":b>=1.5?"var(--green)":"var(--blue)";
+  var html='<div style="display:flex;gap:10px;margin-bottom:12px">'+
+    '<div style="flex:1;background:var(--fill);border-radius:12px;padding:12px;text-align:center">'+
+    '<div class="sub" style="font-size:11px;margin:0">합산 베타 (5개 계좌)</div>'+
+    '<div style="font-size:30px;font-weight:800;color:'+col+';letter-spacing:-.5px;line-height:1.2">'+b.toFixed(2)+'</div>'+
+    '<div class="sub" style="font-size:11px;margin:0">'+(BETA.verdict||"")+'</div></div>'+
+    '<div style="flex:1;background:var(--fill);border-radius:12px;padding:12px">'+
+    '<div style="font-size:12px"><b>목표</b> 1.5~2.0'+(BETA.aresOnly?" · 아레스 단독 "+BETA.aresOnly:"")+'</div>'+
+    (BETA.cashPct!=null?'<div style="font-size:12px;margin-top:5px"><b>현금비중</b> '+BETA.cashPct.toFixed(1)+'% <span class="sub">(목표 30%)</span></div>':"")+
+    (BETA.stress?'<div class="sub" style="font-size:11px;margin-top:5px">'+BETA.stress+'</div>':"")+
+    '</div></div>';
+  if(BETA.accounts && BETA.accounts.length){
+    html+='<div class="sub" style="font-weight:700;margin:4px 0 6px;color:var(--ink)">계좌별 베타</div><table style="width:100%;font-size:12px"><tr><th style="text-align:left">계좌</th><th>비중</th><th>β</th></tr>'+
+      BETA.accounts.map(function(a){ var bc=a.beta>=3?"var(--red)":a.beta>=1.5?"var(--ink)":"var(--blue)"; return '<tr><td style="text-align:left">'+a.no+' <span class="sub">'+a.acct+'</span></td><td style="text-align:center">'+a.weight+'</td><td style="text-align:center;font-weight:700;color:'+bc+'">'+(isFinite(a.beta)?a.beta.toFixed(2):"—")+'</td></tr>'; }).join("")+'</table>';
+  }
+  if(BETA.table && BETA.table.length){
+    html+='<div class="sub" style="font-weight:700;margin:12px 0 6px;color:var(--ink)">베타 기준표 (종목별 β)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:11.5px">'+
+      BETA.table.map(function(t){ return '<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0"><span>'+t.name+'</span><b>'+t.beta.toFixed(2)+'</b></div>'; }).join("")+'</div>';
+  }
+  el.innerHTML=html;
+}
 async function loadAll(){
-  if(!tdKey||!fmpKey){ document.getElementById("keybar").classList.remove("hide"); return; }
+  if(!tdKey||!fmpKey){ document.getElementById("keybar").classList.remove("hide"); loadAresCard(); return; }
   if(loading) return; loading=true;
   updateDetailLinks();
   setStatus("loading","데이터 불러오는 중…");
@@ -3656,6 +3789,7 @@ async function loadAll(){
     loadIndices();
     loadFNG();
     loadVixHist();
+    loadAresCard();
     renderSignal();
     const t=new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
     setStatus("ok","마지막 업데이트 "+t);
