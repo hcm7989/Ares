@@ -118,6 +118,10 @@
   .top.tcompact .sub{font-size:9px;margin-top:2px;}
   .grid.g3{grid-template-columns:repeat(3,1fr);gap:8px;}
   .grid.g3 .card{padding:12px 6px;min-height:92px;}
+  .etfRow{display:grid;grid-template-columns:1.1fr 1fr 1fr 0.9fr;gap:4px;font-size:12px;padding:7px 2px;border-bottom:1px solid var(--line);text-align:right;align-items:center;}
+  .etfRow span:first-child{text-align:left;font-weight:800;}
+  .etfRow.etfHead{font-size:10px;color:var(--sub);font-weight:700;padding:4px 2px;}
+  .etfRow:last-child{border-bottom:none;}
   .signal{border-radius:12px;padding:11px 12px;margin:0 0 12px;font-size:13px;font-weight:800;text-align:center;line-height:1.4;}
   .signal.buy{background:#e7f7ee;color:#0f7a43;border:1px solid #b7e6ca;}
   .signal.watch{background:#fff7e6;color:#8a6d3b;border:1px solid #ffe2ad;}
@@ -354,7 +358,7 @@
 
   <div class="sec" id="aresCard" style="margin:0 0 12px;display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h2 style="font-size:15px;margin:0">🛡️ 아레스 현황</h2>
+      <h2 style="font-size:15px;margin:0">🛡️ 투자 현황</h2>
       <span id="aresBetaBadge" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px"></span>
     </div>
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:5px">
@@ -379,11 +383,17 @@
   </div>
 
   <div class="idxbar" id="idxbar">
-    <a class="idx" href="https://finance.yahoo.com/quote/SPY" target="_blank" rel="noopener"><div class="n">SPY <span class="ext">↗</span></div><div class="p" id="idx_SPY">—</div><div class="c" id="idxc_SPY"></div></a>
-    <a class="idx" href="https://finance.yahoo.com/quote/QQQ" target="_blank" rel="noopener"><div class="n">QQQ <span class="ext">↗</span></div><div class="p" id="idx_QQQ">—</div><div class="c" id="idxc_QQQ"></div></a>
-    <a class="idx" href="https://finance.yahoo.com/quote/SOXL" target="_blank" rel="noopener"><div class="n">SOXL <span class="ext">↗</span></div><div class="p" id="idx_SOXL">—</div><div class="c" id="idxc_SOXL"></div></a>
-    <a class="idx" href="https://finance.yahoo.com/quote/TQQQ" target="_blank" rel="noopener"><div class="n">TQQQ <span class="ext">↗</span></div><div class="p" id="idx_TQQQ">—</div><div class="c" id="idxc_TQQQ"></div></a>
-    <a class="idx" href="https://finance.yahoo.com/quote/QLD" target="_blank" rel="noopener"><div class="n">QLD <span class="ext">↗</span></div><div class="p" id="idx_QLD">—</div><div class="c" id="idxc_QLD"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/%5EKS11" target="_blank" rel="noopener"><div class="n">코스피 <span class="ext">↗</span></div><div class="p" id="idx_KS11">—</div><div class="c" id="idxc_KS11"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/%5ENDX" target="_blank" rel="noopener"><div class="n">나스닥100 <span class="ext">↗</span></div><div class="p" id="idx_NDX">—</div><div class="c" id="idxc_NDX"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/%5EGSPC" target="_blank" rel="noopener"><div class="n">S&P500 <span class="ext">↗</span></div><div class="p" id="idx_GSPC">—</div><div class="c" id="idxc_GSPC"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/KRW=X" target="_blank" rel="noopener"><div class="n">원/달러 <span class="ext">↗</span></div><div class="p" id="idx_USDKRW">—</div><div class="c" id="idxc_USDKRW"></div></a>
+    <a class="idx" href="https://finance.yahoo.com/quote/JPYKRW=X" target="_blank" rel="noopener"><div class="n">원/100엔 <span class="ext">↗</span></div><div class="p" id="idx_JPYKRW">—</div><div class="c" id="idxc_JPYKRW"></div></a>
+  </div>
+
+  <div class="sec" id="etfTable" style="margin:0 0 12px">
+    <h2 style="font-size:14px;margin:0 0 8px">🚀 핵심 ETF 현황 <span class="sub" style="font-size:10.5px;font-weight:400">(역대최고 대비)</span></h2>
+    <div class="etfRow etfHead"><span>종목</span><span>역대최고</span><span>현재가</span><span>고점대비</span></div>
+    <div id="etfRows"><div class="sub" style="font-size:11px;padding:8px 0">불러오는 중…</div></div>
   </div>
 
   <div class="keybar" id="keybar">
@@ -3434,11 +3444,11 @@ function paintFNG(s,r,cached){
 
 // 상단 지수 띠 (야후 파이낸스 — Worker 경유, 없으면 공개 프록시)
 const IDX=[
-  {sym:"SPY",  id:"SPY",  dec:2},
-  {sym:"QQQ",  id:"QQQ",  dec:2},
-  {sym:"SOXL", id:"SOXL", dec:2},
-  {sym:"TQQQ", id:"TQQQ", dec:2},
-  {sym:"QLD",  id:"QLD",  dec:2}
+  {sym:"^KS11",    id:"KS11",  dec:2},
+  {sym:"^NDX",     id:"NDX",   dec:2},
+  {sym:"^GSPC",    id:"GSPC",  dec:2},
+  {sym:"KRW=X",    id:"USDKRW",dec:1},
+  {sym:"JPYKRW=X", id:"JPYKRW",dec:1, mult:100}
 ];
 function idxProxy(u){
   return wkUrl ? (wkUrl+(wkUrl.includes("?")?"&":"?")+"url="+encodeURIComponent(u))
@@ -3692,6 +3702,29 @@ let mapRz;
 window.addEventListener("resize",()=>{ if(MAP_TILES && document.getElementById("tabMap").style.display!=="none"){ clearTimeout(mapRz); mapRz=setTimeout(()=>renderTreemap(MAP_TILES),200); } });
 
 let loading=false;
+// ===== 핵심 ETF 역대최고·현재가·고점대비 (야후 차트, 월봉 max) =====
+const ETF5=["SPY","QQQ","SOXL","TQQQ","QLD"];
+async function loadEtfTable(){
+  const box=document.getElementById("etfRows"); if(!box) return;
+  const rows=await Promise.all(ETF5.map(async s=>{
+    try{
+      const yu=`https://query1.finance.yahoo.com/v8/finance/chart/${s}?range=max&interval=1mo`;
+      const j=await (await fetch(idxProxy(yu),{cache:"no-store"})).json();
+      const r=j.chart.result[0], meta=r.meta;
+      const price=Number(meta.regularMarketPrice);
+      const highs=((r.indicators&&r.indicators.quote&&r.indicators.quote[0].high)||[]).filter(x=>x!=null);
+      let ath=highs.length?Math.max.apply(null,highs):price;
+      if(!isFinite(ath)||ath<price) ath=price;
+      return {s, price, ath, dd:(price/ath-1)*100};
+    }catch(e){ return {s, err:true}; }
+  }));
+  const f=v=>"$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  box.innerHTML=rows.map(r=>{
+    if(r.err||isNaN(r.price)) return `<div class="etfRow"><span>${r.s}</span><span>—</span><span>지연</span><span>—</span></div>`;
+    const c=r.dd<=-20?"var(--red)":r.dd<=-10?"var(--amber)":"var(--ink)";
+    return `<div class="etfRow"><span>${r.s}</span><span>${f(r.ath)}</span><span>${f(r.price)}</span><span style="color:${c};font-weight:700">${r.dd.toFixed(1)}%</span></div>`;
+  }).join("");
+}
 // ===== 아레스 베타 · 현금:주식 (구글시트 '아레스 베타 계산기' + Portfolio) =====
 var BETA=null, CASHSTOCK=null;
 function extractBeta(rows){
@@ -3775,7 +3808,7 @@ function renderBetaDash(){
   el.innerHTML=html;
 }
 async function loadAll(){
-  if(!tdKey||!fmpKey){ document.getElementById("keybar").classList.remove("hide"); loadAresCard(); return; }
+  if(!tdKey||!fmpKey){ document.getElementById("keybar").classList.remove("hide"); loadEtfTable(); loadAresCard(); return; }
   if(loading) return; loading=true;
   updateDetailLinks();
   setStatus("loading","데이터 불러오는 중…");
@@ -3787,6 +3820,7 @@ async function loadAll(){
     await loadBonds();
     await loadCalendar();
     loadIndices();
+    loadEtfTable();
     loadFNG();
     loadVixHist();
     loadAresCard();
