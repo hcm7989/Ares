@@ -604,12 +604,8 @@
       </div>
     </div>
 
-    <div class="sec" id="dashTopSec" style="display:none">
-      <div id="hlCard"></div>
-    </div>
-
     <div class="sec" id="assetMixSec" style="display:none">
-      <h2 style="font-size:14px;margin:0 0 10px">🧩 자산 구성 <span class="sub" style="font-size:10.5px;font-weight:400">(주식·현금·금·비트코인 · 연금 포함)</span></h2>
+      <h2 style="font-size:14px;margin:0 0 10px">🧩 자산 구성 <span class="sub" style="font-size:10.5px;font-weight:400">(연금 포함)</span></h2>
       <div id="assetMixBody"></div>
     </div>
 
@@ -623,6 +619,7 @@
     <div class="sec">
       <h2 class="fold" onclick="toggleCard('quoteBody','quote',this)"><span>종목 시세 · 일간 수익률 <span style="font-size:11px;font-weight:400;color:var(--sub)">(상승 🔴 / 하락 🔵)</span></span><span class="foldcaret">▸</span></h2>
       <div id="quoteBody" style="display:none">
+        <div id="dashTopSec" style="display:none;margin-bottom:12px"><div id="hlCard"></div></div>
         <div id="quoteTable"></div>
         <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
           <div class="maphead">
@@ -3832,6 +3829,13 @@ function activeCashStock(){
   });
   return any?{stock:stock, cash:cash, total:stock+cash}:null;
 }
+// 주식 분류: 시트 '테마' 열 우선, 테마가 달라도 티커·종목명으로 보정. 나머지는 일반주식
+function stockKind(theme,code,name){
+  var t=String(theme||""), c=String(code||"").toUpperCase().trim(), n=String(name||"").replace(/\s+/g,"");
+  if(/레버리지/.test(t+n) || /^(TQQQ|QLD|SOXL|UPRO|SSO|SPXL|TECL|USD|LABU|WEBL|FNGU|TNA)$/.test(c)) return "lev";
+  if(/인덱스|지수/.test(t) || /^(QQQ|QQQM|SPY|VOO|IVV|SPLG|SPYM|VTI|VT|DIA)$/.test(c) || /나스닥100|S&P500|코스피200|KOSPI200/i.test(n)) return "idx";
+  return "gen";
+}
 function renderAssetMix(){
   var sec=document.getElementById("assetMixSec"), body=document.getElementById("assetMixBody");
   if(!sec||!body||!window.PORT) return;
@@ -3842,7 +3846,20 @@ function renderAssetMix(){
   var cash=PORT.cash||0, gold=find("금"), coin=find("코인");
   var stock=Math.max(0, total-cash-gold-coin);
   sec.style.display="block";
-  var items=[{k:"주식",v:stock,c:"#7c5cfc"},{k:"현금",v:cash,c:"#64748b"},{k:"금",v:gold,c:"#eab308"},{k:"비트코인",v:coin,c:"#f7931a"}].filter(function(x){return x.v>0;});
+  var idx=0, lev=0, hasStocks=false;
+  themes.forEach(function(th){
+    if(th.t==="현금"||th.t==="금"||th.t==="코인") return;
+    (th.items||[]).forEach(function(it){
+      hasStocks=true;
+      var kind=stockKind(th.t,it.code,it.name);
+      if(kind==="lev") lev+=it.v||0; else if(kind==="idx") idx+=it.v||0;
+    });
+  });
+  // 일반주식 = 주식 전체 − 지수 − 레버리지 (합계가 총자산과 항상 일치). 종목 시트를 못 읽으면 '주식' 한 덩어리로 표시
+  var stockItems=hasStocks
+    ? [{k:"지수투자",v:idx,c:"#7c5cfc"},{k:"레버리지",v:lev,c:"#ec4899"},{k:"일반주식",v:Math.max(0,stock-idx-lev),c:"#38bdf8"}]
+    : [{k:"주식",v:stock,c:"#7c5cfc"}];
+  var items=stockItems.concat([{k:"현금",v:cash,c:"#64748b"},{k:"금",v:gold,c:"#eab308"},{k:"비트코인",v:coin,c:"#f7931a"}]).filter(function(x){return x.v>0;});
   var shortC=function(v){ var a=Math.abs(v); if(cur==="₩"){ if(a>=1e8) return (v/1e8).toFixed(2)+"억"; if(a>=1e4) return Math.round(v/1e4).toLocaleString()+"만"; } return cur+Math.round(v).toLocaleString(); };
   var bar='<div style="display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line)">'+
     items.map(function(x){ return '<div style="width:'+(x.v/total*100).toFixed(1)+'%;background:'+x.c+'"></div>'; }).join("")+'</div>';
