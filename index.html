@@ -269,6 +269,26 @@
 #tabMuhan input,#tabMuhan select{transition:border-color .15s}
 #tabMuhan input:focus,#tabMuhan select:focus{border-color:var(--blue);outline:none}
 /* 무한매수 생성 모달 */
+/* 자산 구성 상세 창 */
+#amModal{position:fixed;inset:0;z-index:9998;display:none;align-items:flex-end;justify-content:center}
+#amModal.on{display:flex}
+#amModalBg{position:absolute;inset:0;background:rgba(15,18,30,.55);backdrop-filter:blur(3px)}
+#amModalSheet{position:relative;width:100%;max-width:460px;max-height:85vh;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;animation:mhUp .28s cubic-bezier(.2,.85,.3,1)}
+#amModalHead{padding:18px 18px 12px;border-bottom:1px solid var(--line);flex-shrink:0}
+#amModalBody{overflow-y:auto;padding:4px 18px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#amModal button,.amLeg{font-family:inherit;color:var(--ink);border:none;background:none;cursor:pointer}
+.amLeg{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 0;width:100%;text-align:left}
+.amChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#amModal .amChips button{border:1px solid var(--line);border-radius:16px;padding:6px 10px;font-size:11.5px;font-weight:700;color:var(--sub)}
+.amRow{padding:11px 0;border-bottom:1px solid var(--line)}
+.amRow:last-child{border-bottom:none}
+.amTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.amTop>span:first-child{font-weight:700;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.amTop>span:last-child{font-weight:700;white-space:nowrap}
+.amMeta{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;color:var(--sub);margin-top:3px}
+.amMeta>span:last-child{white-space:nowrap}
+.amBar{height:5px;border-radius:99px;background:var(--fill);margin-top:7px;overflow:hidden}
+.amBar>div{height:100%;border-radius:99px}
 #mhModal{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center}
 #mhModal.on{display:flex}
 #mhModalBg{position:absolute;inset:0;background:rgba(15,18,30,.55);backdrop-filter:blur(3px)}
@@ -297,12 +317,12 @@
 .mh-sign button{border:none;cursor:pointer;padding:11px 15px;font-size:16px;font-weight:800;font-family:inherit;background:var(--fill);color:var(--sub)}
 .mh-sign button.on-pos{background:var(--red);color:#fff}
 .mh-sign button.on-neg{background:var(--blue);color:#fff}
-.benchChips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-.bchip{border:1.5px solid var(--line,#e5e8ef);border-radius:12px;padding:8px 6px;text-align:center;cursor:pointer;background:var(--card,#fff);transition:.15s;-webkit-tap-highlight-color:transparent}
-.bchip .bn{font-size:11px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.2}
-.bchip .bd{width:9px;height:9px;border-radius:50%;display:inline-block}
-.bchip .bv{font-size:19px;font-weight:800;letter-spacing:-.5px;margin-top:3px;font-variant-numeric:tabular-nums}
-.bchip .bs{font-size:10px;color:var(--sub);margin-top:1px;min-height:12px}
+.benchChips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:10px}
+.bchip{border:1.5px solid var(--line,#e5e8ef);border-radius:11px;padding:7px 1px;text-align:center;cursor:pointer;background:var(--card,#fff);transition:.15s;-webkit-tap-highlight-color:transparent}
+.bchip .bn{white-space:nowrap;font-size:10px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:3px;line-height:1.2}
+.bchip .bd{flex:none;width:7px;height:7px;border-radius:50%;display:inline-block}
+.bchip .bv{white-space:nowrap;font-size:clamp(11.5px,3.5vw,15px);font-weight:800;letter-spacing:-.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+.bchip .bs{white-space:nowrap;font-size:9px;color:var(--sub);margin-top:1px;min-height:12px}
 .bchip.off{opacity:.38}.bchip.off .bv{text-decoration:line-through}
   #acctDashSec .acctSortBar{display:flex;gap:5px}
   .acctSortBtn{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);cursor:pointer;font-weight:600;-webkit-tap-highlight-color:transparent}
@@ -605,7 +625,7 @@
     </div>
 
     <div class="sec" id="assetMixSec" style="display:none">
-      <h2 style="font-size:14px;margin:0 0 10px">🧩 자산 구성 <span class="sub" style="font-size:10.5px;font-weight:400">(연금 포함)</span></h2>
+      <h2 style="font-size:14px;margin:0 0 10px">🧩 자산 구성 <span class="sub" style="font-size:10.5px;font-weight:400">(연금 포함 · 누르면 종목 보기)</span></h2>
       <div id="assetMixBody"></div>
     </div>
 
@@ -702,6 +722,7 @@
     <div class="sec">
       <h2 class="fold" onclick="toggleCard('benchBody','bench',this)"><span>내 수익률 vs SPY·QQQ·QLD <span style="font-size:11px;font-weight:400;color:var(--sub)">(2026 YTD)</span></span><span class="foldcaret">▸</span></h2>
       <div id="benchBody" style="display:none">
+        <div id="benchSheet"></div>
         <div id="benchChips" class="benchChips"></div>
         <div class="chartbox" style="height:230px;"><canvas id="benchCv"></canvas></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
@@ -2849,13 +2870,15 @@ function drawHero(){
     `<div class="chip chip-h"><div class="chL"><div class="k">26년 총수익</div><div class="v" style="color:${sc(m["총수익"])}">${M(m["총수익"])}</div></div>`+
       `<div class="chR"><div class="cmini2"><span>주식수익</span><b style="color:${sc(m["주식수익"])}">${M(m["주식수익"])}</b></div>`+
       `<div class="cmini2"><span>무한매수</span><b style="color:${sc(m["무매수익"])}">${M(m["무매수익"])}</b></div></div></div>`
-  ].concat((()=>{
+  ].join("");
+  const bs=document.getElementById("benchSheet");
+  if(bs) bs.innerHTML=(()=>{
     const SB=(PORT.summ&&PORT.summ.bench)||{}; const B=(Object.keys(SB).length?SB:((PORT.history&&PORT.history.bench)||{})); const ks=["SPY","QQQ","QLD"].filter(k=>B[k]!=null);
-    if(!ks.length) return [];
+    if(!ks.length) return "";
     const bc=v=>v<0?'var(--blue)':v>0?'var(--red)':'var(--ink)';
-    return [`<div class="chip" style="padding:8px 13px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">2026 벤치마크 (YTD)</span><span style="display:flex;gap:10px">`+
-      ks.map(k=>`<span style="font-size:11px;color:var(--sub);white-space:nowrap">${k} <b style="font-size:12.5px;color:${bc(B[k])}">${B[k]>0?'+':''}${B[k].toFixed(2)}%</b></span>`).join("")+`</span></div></div>`];
-  })()).join("");
+    return `<div class="chip" style="padding:8px 13px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">2026 벤치마크 (YTD)</span><span style="display:flex;gap:10px">`+
+      ks.map(k=>`<span style="font-size:11px;color:var(--sub);white-space:nowrap">${k} <b style="font-size:12.5px;color:${bc(B[k])}">${B[k]>0?'+':''}${B[k].toFixed(2)}%</b></span>`).join("")+`</span></div></div>`;
+  })();
   // 2026 예상자산(FIRE 25% 시나리오) 대비 현재 자산 달성률
   const FIRE2026=2.12e8;
   const fpEl=document.getElementById("fireProg");
@@ -3005,13 +3028,12 @@ async function drawBench(){
   const at=(arr,key)=>{ let v=null; for(const x of arr){ if(x.key<=key) v=x.c; else break; } return v; };
   const labels=pts.map(p=>{const k=String(p.key); return (+k.slice(4,6))+"/"+(+k.slice(6,8));});
   const defs=[
-    {id:"mine",label:"내 (시간가중)",sub:"입금 제외",data:mine,color:"#ff3b5c",w:3.2},
-    {id:"simple",label:"내 (총수익÷연초)",sub:"YTD 배지 방식",data:simple,color:"#af52de",w:2.4,dash:[6,3]}];
+    {id:"mine",label:"내 (시간가중)",short:"내 수익률",sub:"시간가중",data:mine,color:"#ff3b5c",w:3.2},
+    {id:"simple",label:"내 (총수익÷연초)",short:"내 YTD",sub:"총수익÷연초",data:simple,color:"#af52de",w:2.4,dash:[6,3]}];
   const cl={SPY:"#6b7280",QQQ:"#16a34a",QLD:"#f59e0b"};
   tks.forEach(t=>{ if(!px[t]) return; const base=at(px[t],20251231); if(!base) return;
     const d=pts.map((p,i)=>{ const c=at(px[t],p.key); return (i===0)?0:(c?(c/base-1)*100:null); });
-    defs.push({id:t,label:t,sub:"",data:d,color:cl[t],w:1.8}); });
-  const sh=(PORT.history.bench)||{};
+    defs.push({id:t,label:t,sub:"가격 수익률",data:d,color:cl[t],w:1.8}); });
   if(benchChart) benchChart.destroy();
   benchChart=new Chart(cv,{type:"line",data:{labels,datasets:defs.map(d=>({label:d.label,data:d.data,borderColor:d.color,backgroundColor:d.color,borderWidth:d.w,borderDash:d.dash||[],pointRadius:0,pointHoverRadius:4,tension:.25,spanGaps:true,hidden:!!BENCH_OFF[d.id],datalabels:{display:false}}))},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
@@ -3022,7 +3044,7 @@ async function drawBench(){
   const f=v=>v==null?"-":(v>=0?"+":"")+v.toFixed(2)+"%";
   const bc=v=>v==null?'var(--sub)':v<0?'var(--blue)':v>0?'var(--red)':'var(--ink)';
   chipBox.innerHTML=defs.map((d,i)=>{ const v=d.data[d.data.length-1];
-    return `<div class="bchip${BENCH_OFF[d.id]?' off':''}" data-i="${i}"><div class="bn"><span class="bd" style="background:${d.color}"></span>${d.label}</div><div class="bv" style="color:${bc(v)}">${f(v)}</div><div class="bs">${d.sub||(sh[d.id]!=null?'시트 '+f(sh[d.id]):'')}</div></div>`; }).join("");
+    return `<div class="bchip${BENCH_OFF[d.id]?' off':''}" data-i="${i}"><div class="bn"><span class="bd" style="background:${d.color}"></span>${d.short||d.label}</div><div class="bv" style="color:${bc(v)}">${f(v)}</div><div class="bs">${d.sub}</div></div>`; }).join("");
   chipBox.querySelectorAll(".bchip").forEach(el=>el.onclick=()=>{
     const i=+el.dataset.i, d=defs[i]; BENCH_OFF[d.id]=!BENCH_OFF[d.id];
     benchChart.setDatasetVisibility(i,!BENCH_OFF[d.id]); benchChart.update();
@@ -3846,26 +3868,80 @@ function renderAssetMix(){
   var cash=PORT.cash||0, gold=find("금"), coin=find("코인");
   var stock=Math.max(0, total-cash-gold-coin);
   sec.style.display="block";
-  var idx=0, lev=0, hasStocks=false;
+  var idx=0, lev=0, hasStocks=false, det={idx:[],lev:[],gen:[],gold:[],coin:[]};
   themes.forEach(function(th){
-    if(th.t==="현금"||th.t==="금"||th.t==="코인") return;
+    if(th.t==="금"||th.t==="코인"){ det[th.t==="금"?"gold":"coin"]=(th.items||[]).slice(); return; }
+    if(th.t==="현금") return;
     (th.items||[]).forEach(function(it){
       hasStocks=true;
       var kind=stockKind(th.t,it.code,it.name);
+      det[kind].push(it);
       if(kind==="lev") lev+=it.v||0; else if(kind==="idx") idx+=it.v||0;
     });
   });
   // 일반주식 = 주식 전체 − 지수 − 레버리지 (합계가 총자산과 항상 일치). 종목 시트를 못 읽으면 '주식' 한 덩어리로 표시
   var stockItems=hasStocks
-    ? [{k:"지수투자",v:idx,c:"#7c5cfc"},{k:"레버리지",v:lev,c:"#ec4899"},{k:"일반주식",v:Math.max(0,stock-idx-lev),c:"#38bdf8"}]
+    ? [{k:"지수투자",v:idx,c:"#7c5cfc",d:det.idx},{k:"레버리지",v:lev,c:"#ec4899",d:det.lev},{k:"일반주식",v:Math.max(0,stock-idx-lev),c:"#38bdf8",d:det.gen}]
     : [{k:"주식",v:stock,c:"#7c5cfc"}];
-  var items=stockItems.concat([{k:"현금",v:cash,c:"#64748b"},{k:"금",v:gold,c:"#eab308"},{k:"비트코인",v:coin,c:"#f7931a"}]).filter(function(x){return x.v>0;});
+  var items=stockItems.concat([{k:"현금",v:cash,c:"#64748b",d:cashByAcct(cash)},{k:"금",v:gold,c:"#eab308",d:det.gold},{k:"비트코인",v:coin,c:"#f7931a",d:det.coin}]).filter(function(x){return x.v>0;});
   var shortC=function(v){ var a=Math.abs(v); if(cur==="₩"){ if(a>=1e8) return (v/1e8).toFixed(2)+"억"; if(a>=1e4) return Math.round(v/1e4).toLocaleString()+"만"; } return cur+Math.round(v).toLocaleString(); };
-  var bar='<div style="display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line)">'+
-    items.map(function(x){ return '<div style="width:'+(x.v/total*100).toFixed(1)+'%;background:'+x.c+'"></div>'; }).join("")+'</div>';
-  var legend='<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin-top:11px">'+
-    items.map(function(x){ return '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px"><span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+x.c+';margin-right:6px"></span>'+x.k+'</span><span><b>'+(x.v/total*100).toFixed(1)+'%</b> <span class="sub" style="font-size:10.5px">'+shortC(x.v)+'</span></span></div>'; }).join("")+'</div>';
+  var bar='<div onclick="assetMixTap(event,this)" style="cursor:pointer;padding:8px 0;margin:-8px 0"><div style="display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line)">'+
+    items.map(function(x){ return '<div style="width:'+(x.v/total*100).toFixed(1)+'%;background:'+x.c+'"></div>'; }).join("")+'</div></div>';
+  var legend='<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:8px">'+
+    items.map(function(x,i){ return '<button type="button" class="amLeg" onclick="openAssetMix('+i+')"><span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+x.c+';margin-right:6px"></span>'+x.k+'</span><span><b>'+(x.v/total*100).toFixed(1)+'%</b> <span class="sub" style="font-size:10.5px">'+shortC(x.v)+'</span></span></button>'; }).join("")+'</div>';
   body.innerHTML=bar+legend;
+  // 창이 열린 채 데이터가 갱신되면 보던 분류를 그대로 다시 그림
+  var openK=AM_OPEN; AM_ITEMS=items;
+  if(openK){ var j=items.map(function(x){return x.k;}).indexOf(openK); if(j>=0) drawAssetMixModal(j); else closeAssetMix(); }
+}
+var AM_ITEMS=[], AM_OPEN=null;
+// 계좌별 현금 = 계좌 평가금액 − 보유종목 합계. 시트의 현금 총액과 맞지 않으면 빈 목록(총액만 표시)
+function cashByAcct(cash){
+  var out=[], sum=0;
+  (PORT.accounts||[]).forEach(function(x){
+    var n=String(x.t).replace(/\s/g,""); if(/연초|총자산/.test(n)) return;
+    var g=PORT.byAcc&&PORT.byAcc[n]; var held=g?g.items.reduce(function(s,it){return s+(it.v||0);},0):0;
+    var c=(x.v||0)-held; if(c>=1){ out.push({name:x.t,code:"",acc:"",v:c}); sum+=c; }
+  });
+  return Math.abs(sum-cash)<=Math.max(1000,cash*0.02)?out:[];
+}
+function assetMixTap(ev,el){
+  var total=(window.PORT&&PORT.total)||0; if(!(total>0)||!AM_ITEMS.length) return;
+  var r=el.getBoundingClientRect(), pos=(ev.clientX-r.left)/r.width*total, acc=0;
+  for(var i=0;i<AM_ITEMS.length;i++){ acc+=AM_ITEMS[i].v; if(pos<=acc) break; }
+  openAssetMix(Math.min(i,AM_ITEMS.length-1));
+}
+function openAssetMix(i){
+  if(!AM_ITEMS[i]) return;
+  drawAssetMixModal(i); document.getElementById("amModalBody").scrollTop=0;
+  document.getElementById("amModal").classList.add("on"); document.body.style.overflow="hidden";
+}
+function closeAssetMix(){ AM_OPEN=null; document.getElementById("amModal").classList.remove("on"); document.body.style.overflow=""; }
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&AM_OPEN) closeAssetMix(); });
+function drawAssetMixModal(i){
+  var x=AM_ITEMS[i], total=PORT.total, W=function(v){ return PORT.cur+Math.round(v).toLocaleString("en-US"); };
+  AM_OPEN=x.k;
+  // 여러 계좌에 나뉜 같은 종목은 합산
+  var map={}, list=[];
+  (x.d||[]).forEach(function(it){
+    var k=it.code||it.name, o=map[k];
+    if(!o){ o=map[k]={name:String(it.name||"").replace(/\s+/g," "),code:it.code,v:0,accs:[]}; list.push(o); }
+    o.v+=it.v||0; if(it.acc&&o.accs.indexOf(it.acc)<0) o.accs.push(it.acc);
+  });
+  list.sort(function(a,b){ return b.v-a.v; });
+  var unit=x.k==="현금"?"개 계좌":"종목";
+  document.getElementById("amModalHead").innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div>'+
+    '<div style="font-size:15px;font-weight:800"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+x.c+';margin-right:7px"></span>'+x.k+(list.length?' <span style="font-size:11.5px;font-weight:500;color:var(--sub)">'+list.length+unit+'</span>':'')+'</div>'+
+    '<div style="font-size:20px;font-weight:800;margin-top:5px">'+W(x.v)+' <span style="font-size:12px;font-weight:600;color:var(--sub)">총자산의 '+(x.v/total*100).toFixed(1)+'%</span></div></div>'+
+    '<button type="button" aria-label="닫기" onclick="closeAssetMix()" style="font-size:20px;line-height:1;padding:6px 8px;margin:-4px -6px 0 0;color:var(--sub)">✕</button></div>'+
+    '<div class="amChips">'+AM_ITEMS.map(function(y,j){ return '<button type="button" onclick="openAssetMix('+j+')"'+(j===i?' style="background:var(--fill);border-color:'+y.c+';color:var(--ink)"':'')+'>'+y.k+'</button>'; }).join("")+'</div>';
+  document.getElementById("amModalBody").innerHTML=list.length?list.map(function(o){
+    var inPct=x.v>0?o.v/x.v*100:0;
+    return '<div class="amRow"><div class="amTop"><span>'+esc(o.name)+(o.code&&o.code!==o.name?' <span class="scode">'+esc(o.code)+'</span>':'')+'</span><span>'+(o.v/total*100).toFixed(1)+'%</span></div>'+
+      '<div class="amMeta"><span>'+esc(o.accs.join(" · "))+'</span><span>'+W(o.v)+' · '+x.k+' 내 '+inPct.toFixed(1)+'%</span></div>'+
+      '<div class="amBar"><div style="width:'+Math.min(100,inPct).toFixed(1)+'%;background:'+x.c+'"></div></div></div>';
+  }).join(""):'<div style="text-align:center;color:var(--sub);font-size:12px;padding:24px 0">세부 내역을 불러오지 못했습니다.</div>';
 }
 function toggleAresFb(ev){ if(ev&&ev.stopPropagation) ev.stopPropagation(); var e=document.getElementById("aresFeedback"); if(e) e.style.display=(e.style.display==="none"||!e.style.display)?"block":"none"; }
 function renderAresCard(){
@@ -4048,5 +4124,9 @@ if(tdKey&&fmpKey){ document.getElementById("keybar").classList.add("hide"); load
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&tdKey&&fmpKey) loadAll(); });
 setInterval(()=>{ if(tdKey&&fmpKey&&!document.hidden) loadAll(); },300000);
 </script>
+<div id="amModal" role="dialog" aria-modal="true" aria-label="자산 구성 상세">
+  <div id="amModalBg" onclick="closeAssetMix()"></div>
+  <div id="amModalSheet"><div id="amModalHead"></div><div id="amModalBody"></div></div>
+</div>
 </body>
 </html>
