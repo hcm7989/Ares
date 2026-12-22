@@ -107,9 +107,10 @@
   .idx .p{font-size:12.5px;font-weight:800;margin-top:3px;white-space:nowrap;}
   .idx .c{font-size:9.5px;font-weight:700;margin-top:1px;white-space:nowrap;}
   .idx .ext{font-size:8px;}
-  .csBar{position:relative;display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line);}
+  .csBar{position:relative;display:flex;height:22px;border-radius:999px;overflow:hidden;background:var(--line);}
   .csBar>div{height:100%;}
   .csTarget{position:absolute;top:-3px;bottom:-3px;left:70%;width:2px;background:var(--ink);border-radius:2px;}
+  .csBarLabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);pointer-events:none;letter-spacing:.2px;}
   .calbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11.5px;background:var(--fill);border-radius:12px;padding:8px 12px;margin:12px 0;text-decoration:none;color:var(--ink);}
   .calbar .cs{color:var(--sub);}
   .top.tcompact .half{padding:8px 4px;}
@@ -356,33 +357,32 @@
 
   <div id="tabHome">
 
-  <div class="signal neutral" id="signal">신호 계산 대기…</div>
-  <div style="font-size:10.5px;color:var(--sub);text-align:center;margin:-6px 0 12px;line-height:1.4;">
+  <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px">
+    <div class="signal neutral" id="signal" style="flex:1;margin:0">신호 계산 대기…</div>
+    <span class="qhelp" onclick="toggleAlertCond()" title="알림 조건">?</span>
+  </div>
+  <div id="alertCond" style="display:none;font-size:10.5px;color:var(--sub);text-align:center;margin:-4px 0 12px;line-height:1.4;">
     🔔 알림 조건 · 매수: RSI≤35 · 공포탐욕≤25 · VIX≥40 &nbsp;/&nbsp; 경계: RSI≥70 · 공포탐욕≥75
   </div>
 
   <div class="sec" id="aresCard" style="margin:0 0 12px;display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h2 style="font-size:15px;margin:0">🛡️ 투자 현황</h2>
-      <span id="aresBetaBadge" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px"></span>
-    </div>
+    <h2 style="font-size:15px;margin:0 0 10px">🛡️ 투자 현황</h2>
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:5px">
       <span>현금 <b id="csCash" style="color:var(--ink)">—</b></span>
-      <span style="font-weight:700;color:var(--accent)">목표 주식 70 : 현금 30</span>
       <span>주식 <b id="csStock" style="color:var(--ink)">—</b></span>
     </div>
-    <div class="csBar"><div id="csStockSeg"></div><div id="csCashSeg"></div><div class="csTarget"></div></div>
-    <div id="csNote" class="sub" style="font-size:11px;margin-top:6px;text-align:center"></div>
+    <div class="csBar"><div id="csStockSeg"></div><div id="csCashSeg"></div><div class="csTarget"></div><div class="csBarLabel">목표 주식 70 : 현금 30</div></div>
+    <div id="csNote" style="margin-top:8px;text-align:center;font-size:12.5px;font-weight:700;background:var(--fill);border-radius:10px;padding:8px 10px;line-height:1.5"></div>
     <div style="display:flex;gap:10px;margin-top:12px">
       <div style="flex:1;background:var(--fill);border-radius:12px;padding:10px 12px;text-align:center">
         <div class="sub" style="font-size:11px;margin:0">아레스 합산 베타</div>
-        <div id="aresBeta" style="font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.5px;line-height:1.2">—</div>
+        <div id="aresBeta" style="font-size:36px;font-weight:800;color:var(--ink);letter-spacing:-1px;line-height:1.15">—</div>
         <div class="sub" style="font-size:10.5px;margin:0" id="aresBetaTarget">목표 1.5~2.0</div>
       </div>
-      <div style="flex:1.3;background:var(--fill);border-radius:12px;padding:10px 12px">
-        <div class="sub" style="font-size:11px;margin:0">적정성 피드백</div>
-        <div id="aresVerdict" style="font-size:13px;font-weight:700;margin-top:3px">—</div>
-        <div id="aresFeedback" class="sub" style="font-size:10.5px;margin-top:3px;line-height:1.4"></div>
+      <div style="flex:1.15;background:var(--fill);border-radius:12px;padding:10px 12px">
+        <div class="sub" style="font-size:11px;margin:0">적정성 피드백 <span class="qhelp" onclick="toggleAresFb(event)" style="width:15px;height:15px;font-size:9px;line-height:15px">?</span></div>
+        <div id="aresVerdict" style="font-size:17px;font-weight:800;margin-top:4px;line-height:1.25">—</div>
+        <div id="aresFeedback" class="sub" style="display:none;font-size:10.5px;margin-top:5px;line-height:1.45"></div>
       </div>
     </div>
   </div>
@@ -595,15 +595,15 @@
       </div>
     </div>
 
+    <div class="sec" id="dashTopSec" style="display:none">
+      <div id="hlCard"></div>
+    </div>
+
     <div class="sec">
       <h2 class="fold" onclick="toggleCard('monthlyBody','monthly',this)"><span>월별 손익 <span style="font-size:11px;font-weight:400;color:var(--sub)">(막대 + 누적)</span></span><span class="foldcaret">▸</span></h2>
       <div id="monthlyBody" style="display:none">
         <div class="chartbox" style="height:170px;"><canvas id="monthly"></canvas></div>
       </div>
-    </div>
-
-    <div class="sec" id="dashTopSec" style="display:none">
-      <div id="hlCard"></div>
     </div>
 
     <div class="sec">
@@ -712,11 +712,11 @@
 
     <div class="sec">
       <h2>🔥 FIRE 목표</h2>
-      <p style="margin-top:2px">2035년 은퇴 · 목표 자산 <b>30억</b> · 매년 <b>5,000만원</b> 저축 · 목표 수익률 <b>25%</b></p>
-      <p class="sub" style="margin-top:2px">은퇴 시점 나이 — 만 48세 / 진 45세 / 연우 14세</p>
+      <p style="margin-top:2px">2039년 은퇴 · 목표 자산 <b>30억</b> · 매년 <b>5,000만원</b> 저축 · 목표 수익률 <b>15%</b></p>
+      <p class="sub" style="margin-top:2px">은퇴 시점(2039) 나이 — 만 52세 / 진 49세 / 연우 18세 / 깜짝이 13세</p>
       <div class="chips" style="margin-top:12px">
-        <div class="chip"><div class="k">목표 자산</div><div class="v">₩30.0억</div><div class="cbreak"><div class="cmini"><span>은퇴 목표</span><b>2035년</b></div></div></div>
-        <div class="chip"><div class="k">연 저축액</div><div class="v">₩5,000만</div><div class="cbreak"><div class="cmini"><span>목표 수익률</span><b>연 25%</b></div></div></div>
+        <div class="chip"><div class="k">목표 자산</div><div class="v">₩30.0억</div><div class="cbreak"><div class="cmini"><span>은퇴 목표</span><b>2039년 (52세)</b></div></div></div>
+        <div class="chip"><div class="k">연 저축액</div><div class="v">₩5,000만</div><div class="cbreak"><div class="cmini"><span>목표 수익률</span><b>연 15%</b></div></div></div>
       </div>
       <div style="margin-top:16px">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:9px">
@@ -733,36 +733,40 @@
     </div>
 
     <div class="sec">
-      <h2>📈 자산 성장 시뮬레이션 <span style="font-size:11px;font-weight:400;color:var(--sub)">(연 25% 수익률)</span></h2>
+      <h2>📈 자산 성장 시뮬레이션 <span style="font-size:11px;font-weight:400;color:var(--sub)">(연 15% 수익률)</span></h2>
       <div class="chartbox" style="height:230px;"><canvas id="fireChart"></canvas></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
         <span class="sub" style="font-size:10px">🔍 두 손가락으로 확대·이동</span>
         <button class="miniedit" onclick="if(fireChart)fireChart.resetZoom()">↺ 확대 초기화</button>
       </div>
-      <div class="sub" style="text-align:center;margin-top:6px">25% 수익률 시 <b style="color:var(--accent)">2035년 약 30억</b> 달성 → 은퇴 &nbsp;·&nbsp; 30% 수익률이면 2034년(1년 빠름)</div>
+      <div class="sub" style="text-align:center;margin-top:6px">15% 수익률 시 <b style="color:var(--accent)">2039년 약 30억</b> 달성 → 52세 은퇴 &nbsp;·&nbsp; 20%여도 2년 차이뿐 (욕심 금물)</div>
     </div>
 
     <div class="sec">
-      <h2>📊 연도별 예상 자산 <span style="font-size:11px;font-weight:400;color:var(--sub)">(25% 기준)</span></h2>
+      <h2>📊 연도별 예상 자산 <span style="font-size:11px;font-weight:400;color:var(--sub)">(15% 기준)</span></h2>
       <table>
         <tr><th>년도</th><th>나이(만)</th><th>투자원금</th><th>예상 자산</th></tr>
-        <tr><td>2025</td><td>38</td><td>1.0억</td><td>1.25억</td></tr>
-        <tr><td>2026</td><td>39</td><td>1.5억</td><td>2.12억</td></tr>
-        <tr><td>2027</td><td>40</td><td>2.0억</td><td>3.20억</td></tr>
-        <tr><td>2028</td><td>41</td><td>2.5억</td><td>4.56억</td></tr>
-        <tr><td>2029</td><td>42</td><td>3.0억</td><td>6.25억</td></tr>
-        <tr><td>2030</td><td>43</td><td>3.5억</td><td>8.37억</td></tr>
-        <tr><td>2031</td><td>44</td><td>4.0억</td><td>11.02억</td></tr>
-        <tr><td>2032</td><td>45</td><td>4.5억</td><td>14.33억</td></tr>
-        <tr><td>2033</td><td>46</td><td>5.0억</td><td>18.46억</td></tr>
-        <tr><td>2034</td><td>47</td><td>5.5억</td><td>23.63억</td></tr>
-        <tr style="background:var(--accent-soft);font-weight:800"><td>2035</td><td>48</td><td>6.0억</td><td>30.10억 🎯</td></tr>
+        <tr><td>2025</td><td>38</td><td>1.0억</td><td>1.15억</td></tr>
+        <tr><td>2026</td><td>39</td><td>1.5억</td><td>1.90억</td></tr>
+        <tr><td>2027</td><td>40</td><td>2.0억</td><td>2.76억</td></tr>
+        <tr><td>2028</td><td>41</td><td>2.5억</td><td>3.75억</td></tr>
+        <tr><td>2029</td><td>42</td><td>3.0억</td><td>4.88억</td></tr>
+        <tr><td>2030</td><td>43</td><td>3.5억</td><td>6.19억</td></tr>
+        <tr><td>2031</td><td>44</td><td>4.0억</td><td>7.69억</td></tr>
+        <tr><td>2032</td><td>45</td><td>4.5억</td><td>9.42억</td></tr>
+        <tr><td>2033</td><td>46</td><td>5.0억</td><td>11.41억</td></tr>
+        <tr><td>2034</td><td>47</td><td>5.5억</td><td>13.70억</td></tr>
+        <tr><td>2035</td><td>48</td><td>6.0억</td><td>16.33억</td></tr>
+        <tr><td>2036</td><td>49</td><td>6.5억</td><td>19.35억</td></tr>
+        <tr><td>2037</td><td>50</td><td>7.0억</td><td>22.83억</td></tr>
+        <tr><td>2038</td><td>51</td><td>7.5억</td><td>26.83억</td></tr>
+        <tr style="background:var(--accent-soft);font-weight:800"><td>2039</td><td>52</td><td>8.0억</td><td>31.43억 🎯</td></tr>
       </table>
-      <p class="sub" style="margin-top:6px">투자원금 = 초기 1억 + 매년 5,000만원 누적. 예상 자산은 신규 저축을 매월 급여 적립(FV)으로 보정한 값.</p>
+      <p class="sub" style="margin-top:6px">투자원금 = 초기 1억 + 매년 5,000만원 누적. 예상 자산은 신규 저축을 매월 급여 적립(FV)으로 보정한 값. 30억 돌파는 2039년(52세).</p>
     </div>
 
     <div class="sec">
-      <h2>🏦 은퇴 필요비용 <span style="font-size:11px;font-weight:400;color:var(--sub)">(55세 은퇴·90세 기준)</span></h2>
+      <h2>🏦 은퇴 필요비용 <span style="font-size:11px;font-weight:400;color:var(--sub)">(52세 은퇴 · 60세부터 연금)</span></h2>
       <table>
         <tr><th>항목</th><th>필요비용</th><th>비고</th></tr>
         <tr><td>생활비</td><td>12.6억</td><td>월 300만 × 35년</td></tr>
@@ -3784,6 +3788,8 @@ async function loadAresCard(){
   }catch(e){}
   renderAresCard(); renderBetaDash();
 }
+function toggleAlertCond(){ var e=document.getElementById("alertCond"); if(e) e.style.display=(e.style.display==="none"||!e.style.display)?"block":"none"; }
+function toggleAresFb(ev){ if(ev&&ev.stopPropagation) ev.stopPropagation(); var e=document.getElementById("aresFeedback"); if(e) e.style.display=(e.style.display==="none"||!e.style.display)?"block":"none"; }
 function renderAresCard(){
   var el=document.getElementById("aresCard"); if(!el) return; var shown=false;
   if(CASHSTOCK && CASHSTOCK.total>0){
@@ -3797,8 +3803,9 @@ function renderAresCard(){
     var W=function(v){ return cur+Math.round(v).toLocaleString("en-US"); };
     var need=Math.max(0, CASHSTOCK.total*0.30 - CASHSTOCK.cash);
     var cn=document.getElementById("csNote");
-    if(cashPct<30){ cn.textContent="현재 현금 "+W(CASHSTOCK.cash)+" ("+cashPct.toFixed(1)+"%) · 30% 달성까지 "+W(need)+" 더 필요"; cn.style.color="var(--amber)"; }
-    else{ cn.textContent="현재 현금 "+W(CASHSTOCK.cash)+" ("+cashPct.toFixed(1)+"%) · 목표 30% 충족"; cn.style.color="var(--green)"; }
+    var head='현재 현금 <span style="color:var(--ink)">'+W(CASHSTOCK.cash)+'</span> <span style="color:var(--sub);font-weight:400">('+cashPct.toFixed(1)+'%)</span>';
+    if(cashPct<30){ cn.innerHTML=head+'<br><span style="color:var(--amber)">30% 달성까지 '+W(need)+' 더 필요</span>'; }
+    else{ cn.innerHTML=head+'<br><span style="color:var(--green)">목표 30% 충족</span>'; }
   }
   if(BETA && BETA.beta!=null){
     shown=true; var b=BETA.beta;
@@ -3808,9 +3815,6 @@ function renderAresCard(){
     var vd=document.getElementById("aresVerdict"); vd.textContent=BETA.verdict||""; vd.style.color=col;
     var fb=b>2.0?"목표(2.0) 초과 — 변동성 과다, 레버리지 축소 고려":b>=1.5?"목표 범위(1.5~2.0) — 적정":"목표(1.5) 미만 — 다소 보수적";
     document.getElementById("aresFeedback").textContent=fb+(BETA.stress?" · "+BETA.stress:"");
-    var bg=document.getElementById("aresBetaBadge"); bg.textContent="β "+b.toFixed(2);
-    bg.style.background=b>2.0?"rgba(240,68,82,.15)":b>=1.5?"rgba(0,196,113,.15)":"rgba(49,130,246,.15)";
-    bg.style.color=col;
   }
   if(shown) el.style.display="block";
 }
@@ -3893,11 +3897,11 @@ function drawFire(){
       if(fp) fp.textContent=`남은 금액 ₩${Math.max(0,Math.round(target-cur)).toLocaleString("en-US")}`;
     } else { fc.textContent="—"; if(fbp) fbp.textContent="—"; if(fb) fb.style.width="0"; if(fp) fp.textContent="포트폴리오 탭을 한 번 열면 반영됩니다"; }
   }
-  // 30억 바에 연도별 목표(25% 시나리오) 가이드선
+  // 30억 바에 연도별 목표(15% 시나리오) 가이드선
   const ticksEl=document.getElementById("fireTicks"), labEl=document.getElementById("fireTickLabels");
   if(ticksEl && labEl){
-    const yy=["2025","2026","2027","2028","2029","2030","2031","2032","2033","2034","2035"];
-    const vv=[1.25,2.12,3.20,4.56,6.25,8.37,11.02,14.33,18.46,23.63,30.10];
+    const yy=["2025","2026","2027","2028","2029","2030","2031","2032","2033","2034","2035","2036","2037","2038","2039"];
+    const vv=[1.15,1.90,2.76,3.75,4.88,6.19,7.69,9.42,11.41,13.70,16.33,19.35,22.83,26.83,31.43];
     const curB=cur?cur/1e8:null;
     let th="",lb="",last=-99;
     yy.forEach((y,i)=>{ const pct=Math.min(100,vv[i]/30*100); const passed=curB!=null&&curB>=vv[i];
@@ -3910,8 +3914,8 @@ function drawFire(){
   if(!dlReg && window.ChartDataLabels){ Chart.register(window.ChartDataLabels); dlReg=true; }
   if(!zoomReg){ try{ const zp=window.ChartZoom||(window["chartjs-plugin-zoom"]); if(zp) Chart.register(zp); }catch(e){} zoomReg=true; }
   if(fireChart) fireChart.destroy();
-  const yrs=["2025","2026","2027","2028","2029","2030","2031","2032","2033","2034","2035"];
-  const v25=[1.25,2.12,3.20,4.56,6.25,8.37,11.02,14.33,18.46,23.63,30.10];
+  const yrs=["2025","2026","2027","2028","2029","2030","2031","2032","2033","2034","2035","2036","2037","2038","2039"];
+  const v25=[1.15,1.90,2.76,3.75,4.88,6.19,7.69,9.42,11.41,13.70,16.33,19.35,22.83,26.83,31.43];
   // 실제 자산 라인: 2025(연초자산)·2026(현재) 실적
   let actual=null;
   if(typeof PORT!=="undefined" && PORT && PORT.total>0){
@@ -3920,7 +3924,7 @@ function drawFire(){
     actual[1]=+(PORT.total/1e8).toFixed(2);
   }
   const ds=[
-    {label:"예상 자산(25%)",data:v25,borderColor:"#7c5cfc",backgroundColor:(ctx)=>{const c=ctx.chart.ctx,gr=c.createLinearGradient(0,0,0,230);gr.addColorStop(0,"rgba(124,92,252,.28)");gr.addColorStop(1,"rgba(124,92,252,.02)");return gr;},fill:true,tension:.35,pointRadius:2,borderWidth:2.5,datalabels:{display:false}},
+    {label:"예상 자산(15%)",data:v25,borderColor:"#7c5cfc",backgroundColor:(ctx)=>{const c=ctx.chart.ctx,gr=c.createLinearGradient(0,0,0,230);gr.addColorStop(0,"rgba(124,92,252,.28)");gr.addColorStop(1,"rgba(124,92,252,.02)");return gr;},fill:true,tension:.35,pointRadius:2,borderWidth:2.5,datalabels:{display:false}},
     {label:"목표 30억",data:yrs.map(()=>30),borderColor:"#00c471",borderDash:[5,5],fill:false,pointRadius:0,borderWidth:1.5,datalabels:{display:false}}
   ];
   if(actual) ds.push({label:"실제 자산",data:actual,borderColor:"#f04452",backgroundColor:"#f04452",fill:false,tension:.2,pointRadius:4,pointHoverRadius:5,borderWidth:3,spanGaps:false,datalabels:{display:false}});
