@@ -137,6 +137,9 @@
   .etfItem.etf-sel .es{color:var(--accent);}
   .etfSub{font-size:10px;color:var(--sub);margin-top:2px;text-align:right;}
   .signal{border-radius:12px;padding:11px 12px;margin:0 0 12px;font-size:13px;font-weight:800;text-align:center;line-height:1.4;}
+  .signal .mixAct{margin-top:7px;padding-top:7px;border-top:1px dashed currentColor;font-size:12px;font-weight:600;word-break:keep-all;}
+  .signal .mixAct b{font-weight:800;}
+  .signal .mixAct div{margin-top:2px;}
   .signal.buy{background:#e7f7ee;color:#0f7a43;border:1px solid #b7e6ca;}
   .signal.watch{background:#fff7e6;color:#8a6d3b;border:1px solid #ffe2ad;}
   .signal.sell{background:#fdeaea;color:#c0343a;border:1px solid #f5c2c4;}
@@ -378,7 +381,7 @@
     <span class="qhelp" onclick="toggleAlertCond()" title="알림 조건">?</span>
   </div>
   <div id="alertCond" style="display:none;font-size:10.5px;color:var(--sub);text-align:center;margin:-4px 0 12px;line-height:1.4;">
-    🔔 알림 조건 · 매수: RSI≤35 · 공포탐욕≤25 · VIX≥40 &nbsp;/&nbsp; 경계: RSI≥70 · 공포탐욕≥75
+    🔔 알림 조건 · 매수: RSI≤35 · 공포탐욕≤25 · VIX≥40 &nbsp;/&nbsp; 경계: RSI≥70 · 공포탐욕≥75<br>⚖️ 비중 액션 · 현금 비중이 목표 30%에서 ±3%p 넘게 벗어나면 표시 (연금 제외)
   </div>
 
   <div class="sec" id="aresCard" style="margin:0 0 12px;display:none">
@@ -389,7 +392,6 @@
       <span class="csInRight">현금 <b id="csCash">—</b></span>
     </div>
     <div id="csHelp" class="sub" style="display:none;text-align:center;font-size:10px;margin-top:3px">세로선 = 목표(주식 70 : 현금 30) · 연금저축·퇴직연금 계좌 제외 기준</div>
-    <div id="csNote" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;font-weight:700;background:var(--fill);border-radius:10px;padding:9px 12px"></div>
     <div style="display:flex;gap:10px;margin-top:12px">
       <div style="flex:1;background:var(--fill);border-radius:12px;padding:10px 12px;text-align:center">
         <div class="sub" style="font-size:11px;margin:0">아레스 합산 베타</div>
@@ -3120,6 +3122,23 @@ function enableNotif(){
   });
 }
 
+// 목표 주식 70 : 현금 30(연금 제외)에서 ±3%p 넘게 벗어났을 때 할 일. 시장 신호(mkt)에 따라 문구가 달라짐
+const MIX_TARGET=30, MIX_BAND=3;
+function mixAction(mkt){
+  const cs=(typeof CASHSTOCK!=="undefined")?CASHSTOCK:null;
+  if(!cs||!(cs.total>0)) return null;
+  const c=cs.cash/cs.total*100;
+  if(Math.abs(c-MIX_TARGET)<=MIX_BAND) return null;
+  const low=c<MIX_TARGET;
+  const act=low
+    ? (mkt==="buy" ? "지금은 매도 보류 · 남은 현금 안에서만 분할 매수, 반등하면 레버리지부터 줄여 현금 확보"
+      : mkt==="sell" ? "과열 구간 — 신규 매수 중단 · 레버리지(TQQQ·QLD)부터 분할 매도해 현금 확보"
+      : "신규 매수 중단 · 입금액은 현금으로 보유 · 반등할 때 레버리지(TQQQ·QLD)부터 분할 매도")
+    : (mkt==="buy" ? "여유 현금으로 지수 ETF부터 분할 매수"
+      : mkt==="sell" ? "과열 구간 — 추가 매수는 미루고 현금 유지"
+      : "여유 현금으로 지수 ETF를 나눠서 매수 (한 번에 몰아서 사지 않기)");
+  return {head:(low?"현금 부족":"현금 여유")+" · 주식 "+(100-c).toFixed(0)+" : 현금 "+c.toFixed(0)+" (목표 70:30)", act};
+}
 function renderSignal(){
   const el=document.getElementById("signal"); if(!el) return;
   const r=sig.rsi, f=sig.fng, v=sig.vix;
@@ -3133,8 +3152,17 @@ function renderSignal(){
   else if(buy.length>=2){ cls="buy"; txt="🟢 매수 신호 — "+buy.join(" · "); }
   else if(buy.length===1){ cls="watch"; txt="👀 관찰 — "+buy[0]; }
   else if(sell.length>=1){ cls="sell"; txt="🔴 과열 경계 — "+sell.join(" · ")+" · 현금 확보 검토"; }
-  el.className="signal "+cls;
+  const mix=mixAction(cls);
+  if(r==null&&f==null&&v==null) txt="시장 신호 계산 대기…";
+  else if(mix&&cls==="neutral") txt="시장 특이 신호 없음";
+  el.className="signal "+(mix&&cls==="neutral"?"watch":cls);
   el.textContent=txt;
+  if(mix){
+    const d=document.createElement("div"); d.className="mixAct";
+    const h=document.createElement("b"); h.textContent="⚖️ "+mix.head;
+    const t=document.createElement("div"); t.textContent="👉 "+mix.act;
+    d.append(h,t); el.appendChild(d);
+  }
   if((cls==="buy"||cls==="sell") && cls!==lastSigState && notifReady()){
     try{ new Notification("Ha Folio — "+(cls==="buy"?"매수 신호":"과열 경계"), {body:txt}); }catch(e){}
   }
@@ -3901,15 +3929,6 @@ function renderAresCard(){
     document.getElementById("csStock").textContent=stockPct.toFixed(1)+"%";
     document.getElementById("csStockSeg").style.cssText="width:"+stockPct.toFixed(1)+"%;background:var(--accent)";
     document.getElementById("csCashSeg").style.cssText="width:"+cashPct.toFixed(1)+"%;background:var(--amber)";
-    var cur=(window.PORT&&PORT.cur)||"₩";
-    var W=function(v){ return cur+Math.round(v).toLocaleString("en-US"); };
-    var need=Math.max(0, CASHSTOCK.total*0.30 - CASHSTOCK.cash);
-    var cn=document.getElementById("csNote");
-    var left='<div style="text-align:left"><div style="font-size:10px;color:var(--sub);font-weight:400">현재 현금</div><div style="color:var(--ink)">'+W(CASHSTOCK.cash)+' <span style="color:var(--sub);font-weight:400;font-size:11px">('+cashPct.toFixed(1)+'%)</span></div></div>';
-    var right = (cashPct<30)
-      ? '<div style="text-align:right"><div style="font-size:10px;color:var(--sub);font-weight:400">30% 달성까지</div><div style="color:var(--amber)">'+W(need)+' 더 필요</div></div>'
-      : '<div style="text-align:right"><div style="font-size:10px;color:var(--sub);font-weight:400">목표 30%</div><div style="color:var(--green)">충족 ✓</div></div>';
-    cn.innerHTML=left+right;
   }
   if(BETA && BETA.beta!=null){
     shown=true; var b=BETA.beta;
@@ -3921,6 +3940,7 @@ function renderAresCard(){
     document.getElementById("aresFeedback").textContent=fb+(BETA.stress?" · "+BETA.stress:"");
   }
   if(shown) el.style.display="block";
+  renderSignal(); // 비중 액션 문구 갱신
 }
 function toggleBetaTable(h){ var b=document.getElementById("betaTableBody"); if(!b) return; var open=b.style.display==="none"||!b.style.display; b.style.display=open?"block":"none"; var c=h.querySelector(".foldcaret"); if(c) c.textContent=open?"▾":"▸"; }
 function renderBetaDash(){
