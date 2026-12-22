@@ -350,7 +350,6 @@
   <div class="tabbar">
     <button id="tabBtnHome" class="on" onclick="showTab('home')">📊 실시간</button>
     <button id="tabBtnPort" onclick="showTab('port')">💼 포트폴리오</button>
-    <button id="tabBtnMap" onclick="showTab('map')">🗺️ 자산맵</button>
     <button id="tabBtnStrat" onclick="showTab('strat')">🛡️ 아레스 베타</button>
     <button id="tabBtnFire" onclick="showTab('fire')">🔥 FIRE</button>
   </div>
@@ -596,8 +595,41 @@
       </div>
     </div>
 
+    <div class="sec">
+      <h2 class="fold" onclick="toggleCard('monthlyBody','monthly',this)"><span>월별 손익 <span style="font-size:11px;font-weight:400;color:var(--sub)">(막대 + 누적)</span></span><span class="foldcaret">▸</span></h2>
+      <div id="monthlyBody" style="display:none">
+        <div class="chartbox" style="height:170px;"><canvas id="monthly"></canvas></div>
+      </div>
+    </div>
+
     <div class="sec" id="dashTopSec" style="display:none">
       <div id="hlCard"></div>
+    </div>
+
+    <div class="sec">
+      <h2 class="fold" onclick="toggleCard('quoteBody','quote',this)"><span>종목 시세 · 일간 수익률 <span style="font-size:11px;font-weight:400;color:var(--sub)">(상승 🔴 / 하락 🔵)</span></span><span class="foldcaret">▸</span></h2>
+      <div id="quoteBody" style="display:none">
+        <div id="quoteTable"></div>
+        <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
+          <div class="maphead">
+            <div>
+              <div class="mt">🗺️ 자산맵 <span style="font-weight:400">· 내 보유종목</span></div>
+              <div class="mv" id="mapTotal">—</div>
+            </div>
+            <div class="mc" id="mapCount"></div>
+          </div>
+          <div id="mapBox"></div>
+          <div class="maplegend">
+            <span style="background:#f3b6b7"></span>하락
+            <span style="background:#e7ebf1"></span>보합
+            <span style="background:#b6e3c6"></span>상승
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <span id="mapStatus" class="sub" style="font-size:11px"></span>
+            <button class="miniedit" onclick="loadMap(true)">🔄 자산맵 새로고침</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="sec" id="acctDashSec" style="display:none">
@@ -608,13 +640,6 @@
           <div class="acctSortBar" id="acctSortBar"></div>
         </div>
         <div id="acctGrid" class="acctGrid"></div>
-      </div>
-    </div>
-
-    <div class="sec">
-      <h2 class="fold" onclick="toggleCard('quoteBody','quote',this)"><span>종목 시세 · 일간 수익률 <span style="font-size:11px;font-weight:400;color:var(--sub)">(상승 🔴 / 하락 🔵)</span></span><span class="foldcaret">▸</span></h2>
-      <div id="quoteBody" style="display:none">
-        <div id="quoteTable"></div>
       </div>
     </div>
 
@@ -676,43 +701,12 @@
       </div>
     </div>
 
-    <div class="sec">
-      <h2 class="fold" onclick="toggleCard('monthlyBody','monthly',this)"><span>월별 손익 <span style="font-size:11px;font-weight:400;color:var(--sub)">(막대 + 누적)</span></span><span class="foldcaret">▸</span></h2>
-      <div id="monthlyBody" style="display:none">
-        <div class="chartbox" style="height:170px;"><canvas id="monthly"></canvas></div>
-      </div>
-    </div>
-
     <div class="foot">
       <div><span id="portStatus" class="sub">포트폴리오 탭을 열면 불러옵니다.</span></div>
       <button onclick="loadPortfolio()">🔄 새로고침</button>
       <button class="miniedit" onclick="document.getElementById('csvbar').style.display='block'">주소 변경</button>
     </div>
   </div><!-- /tabPort -->
-
-  <div id="tabMap" style="display:none">
-    <div class="maphead">
-      <div>
-        <div class="mt">🗺️ 자산맵 <span style="font-weight:400">· 내 보유종목</span></div>
-        <div class="mv" id="mapTotal">—</div>
-      </div>
-      <div class="mc" id="mapCount"></div>
-    </div>
-    <div id="mapBox"></div>
-    <div class="maplegend">
-      <span style="background:#f3b6b7"></span>하락
-      <span style="background:#e7ebf1"></span>보합
-      <span style="background:#b6e3c6"></span>상승
-    </div>
-    <div class="foot">
-      <div><span id="mapStatus" class="sub">자산맵 탭을 열면 불러옵니다.</span></div>
-      <button onclick="loadMap(true)">🔄 새로고침</button>
-    </div>
-    <div class="warn">
-      구글시트에 담긴 내 보유종목을 평가금액 크기로 타일화하고, 각 종목 일간 등락(FMP 시세)으로 색을 입힙니다.
-      시세를 못 받은 종목은 시트의 전일대비 값으로 대체합니다.
-    </div>
-  </div><!-- /tabMap -->
 
   <div id="tabFire" style="display:none">
 
@@ -1945,17 +1939,14 @@ function showTab(t){
   document.getElementById("tabHome").style.display  = t==="home" ?"block":"none";
   document.getElementById("tabStrat").style.display = t==="strat"?"block":"none";
   document.getElementById("tabPort").style.display  = t==="port" ?"block":"none";
-  document.getElementById("tabMap").style.display   = t==="map"  ?"block":"none";
   document.getElementById("tabFire").style.display  = t==="fire" ?"block":"none";
   document.getElementById("tabBtnHome").classList.toggle("on",t==="home");
   document.getElementById("tabBtnStrat").classList.toggle("on",t==="strat");
   document.getElementById("tabBtnPort").classList.toggle("on",t==="port");
-  document.getElementById("tabBtnMap").classList.toggle("on",t==="map");
   document.getElementById("tabBtnFire").classList.toggle("on",t==="fire");
   window.scrollTo(0,0);
   if(t==="port") loadPortfolio();
   if(t==="strat"){ if(!BETA && typeof loadAresCard==="function" && csvUrl) loadAresCard(); else renderBetaDash(); }
-  if(t==="map") loadMap();
   if(t==="fire"){ if((typeof PORT==="undefined"||!PORT) && csvUrl){ try{ loadPortfolio().then(()=>drawFire()); }catch(e){} } drawFire(); }
 }
 /* ── 테마 전환: 브라이트 / 다크 / 토스 ── */
@@ -3021,6 +3012,7 @@ function toggleCard(bodyId, chartKey, hEl){
     if(ch) setTimeout(()=>{ try{ ch.resize(); }catch(e){} },60);
     if(chartKey==="portmode" && !portMode){ setMode("tick"); }
     if(chartKey==="bench"){ try{ drawBench(); }catch(e){ const n=document.getElementById("benchNote"); if(n) n.textContent="그래프 오류: "+e.message; } }
+    if(chartKey==="quote"){ try{ if(typeof loadMap==="function") loadMap(); }catch(e){} }
   }
 }
 function drawQuotes(){
