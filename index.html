@@ -3715,16 +3715,23 @@ async function loadEtfTable(){
   const box=document.getElementById("etfRows"); if(!box) return;
   const rows=await Promise.all(ETF5.map(async s=>{
     try{
-      const yu=`https://query1.finance.yahoo.com/v8/finance/chart/${s}?range=max&interval=1mo&includePrePost=true`;
-      const j=await (await fetch(idxProxy(yu),{cache:"no-store"})).json();
-      const r=j.chart.result[0], m=r.meta;
+      const base="https://query1.finance.yahoo.com/v8/finance/chart/"+s;
+      // 전일대비는 하루짜리(range=1d)의 chartPreviousClose(=어제 종가) 기준, 역대최고는 월봉(max)
+      const [dJ,mJ]=await Promise.all([
+        fetch(idxProxy(base+"?range=1d&interval=1d&includePrePost=true"),{cache:"no-store"}).then(r=>r.json()),
+        fetch(idxProxy(base+"?range=max&interval=1mo"),{cache:"no-store"}).then(r=>r.json())
+      ]);
+      const m=dJ.chart.result[0].meta;
       const price=Number(m.regularMarketPrice);
       const prev=Number(m.chartPreviousClose!=null?m.chartPreviousClose:m.previousClose);
-      const dayPct=(isFinite(price)&&isFinite(prev)&&prev)?(price/prev-1)*100:null;
+      let dayPct=(isFinite(price)&&isFinite(prev)&&prev)?(price/prev-1)*100:null;
+      if(dayPct!=null && Math.abs(dayPct)>50) dayPct=null; // 비정상값(분할조정 오류 등) 방지
       let ext=null, extLab="";
       if(m.postMarketPrice!=null && isFinite(price)&&price){ ext=(Number(m.postMarketPrice)/price-1)*100; extLab="애프터"; }
       else if(m.preMarketPrice!=null && isFinite(price)&&price){ ext=(Number(m.preMarketPrice)/price-1)*100; extLab="프리"; }
-      const highs=((r.indicators&&r.indicators.quote&&r.indicators.quote[0].high)||[]).filter(x=>x!=null);
+      if(ext!=null && Math.abs(ext)>50) ext=null;
+      const mr=mJ.chart.result[0];
+      const highs=((mr.indicators&&mr.indicators.quote&&mr.indicators.quote[0].high)||[]).filter(x=>x!=null);
       let ath=highs.length?Math.max.apply(null,highs):price;
       if(!isFinite(ath)||ath<price) ath=price;
       return {s, price, dayPct, ext, extLab, ath, dd:(price/ath-1)*100};
