@@ -374,13 +374,13 @@
   </div>
 
   <div class="sec" id="aresCard" style="margin:0 0 12px;display:none">
-    <h2 style="font-size:15px;margin:0 0 10px">🛡️ 투자 현황</h2>
+    <h2 style="font-size:15px;margin:0 0 10px">🛡️ 투자 현황 <span class="sub" style="font-size:10px;font-weight:400">· 연금 제외</span> <span class="qhelp" onclick="toggleCsHelp()" style="width:15px;height:15px;font-size:9px;line-height:15px">?</span></h2>
     <div class="csBar">
       <div id="csStockSeg"></div><div id="csCashSeg"></div><div class="csTarget"></div>
       <span class="csInLeft">주식 <b id="csStock">—</b></span>
       <span class="csInRight">현금 <b id="csCash">—</b></span>
     </div>
-    <div class="sub" style="text-align:center;font-size:10px;margin-top:3px">세로선 = 목표 (주식 70 : 현금 30)</div>
+    <div id="csHelp" class="sub" style="display:none;text-align:center;font-size:10px;margin-top:3px">세로선 = 목표(주식 70 : 현금 30) · 연금저축·퇴직연금 계좌 제외 기준</div>
     <div id="csNote" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;font-weight:700;background:var(--fill);border-radius:10px;padding:9px 12px"></div>
     <div style="display:flex;gap:10px;margin-top:12px">
       <div style="flex:1;background:var(--fill);border-radius:12px;padding:10px 12px;text-align:center">
@@ -606,6 +606,11 @@
 
     <div class="sec" id="dashTopSec" style="display:none">
       <div id="hlCard"></div>
+    </div>
+
+    <div class="sec" id="assetMixSec" style="display:none">
+      <h2 style="font-size:14px;margin:0 0 10px">🧩 자산 구성 <span class="sub" style="font-size:10.5px;font-weight:400">(주식·현금·금·비트코인 · 연금 포함)</span></h2>
+      <div id="assetMixBody"></div>
     </div>
 
     <div class="sec">
@@ -2444,7 +2449,7 @@ async function loadPortfolio(){
     PORT={accounts:h.slice(), total, cur, summ, history:hist, byAcc:sres.byAcc, byTicker:Object.values(tick), byTheme:Object.values(th), cash:cashAmt, xirrSheet:extractXirrSheet(rows0), deposits2026:extractDeposits2026(rows0), yearStart:extractYearStart(rows0), acctFin:extractAccountFinancials(rows0), liq:lq?lq.v:null, liqNote:lq?lq.note:""};
     try{ window.PORT=PORT; }catch(e){}
     drawHero(); drawAsset(); drawMonthly(); drawPort(); drawQuotes(); renderAcctDash();
-    try{ CASHSTOCK={cash:PORT.cash||0,total:PORT.total}; renderAresCard(); if(!BETA && typeof loadAresCard==="function") loadAresCard(); }catch(e){}
+    try{ var _ac=(typeof activeCashStock==="function")?activeCashStock():null; CASHSTOCK=_ac||{cash:PORT.cash||0,total:PORT.total}; renderAresCard(); renderAssetMix(); if(!BETA && typeof loadAresCard==="function") loadAresCard(); }catch(e){}
     st.textContent="업데이트 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
     document.getElementById("csvbar").style.display="none";
   }catch(e){ st.textContent="오류: "+e.message+" (웹 게시·공개 설정 확인)"; }
@@ -3804,12 +3809,47 @@ async function loadAresCard(){
   var base=csvUrl.split("/pub")[0];
   try{ var bt=await fetchCsv(base+"/pub?gid=588700001&single=true&output=csv"); BETA=extractBeta(parseCSV(bt)); }catch(e){}
   try{
-    if(window.PORT && PORT.total>0){ CASHSTOCK={cash:PORT.cash||0, total:PORT.total}; }
-    else{ var pt=await fetchCsv(csvUrl); var rows0=parseCSV(pt); var hold=extractHoldings(rows0); var total=(hold.items||[]).reduce(function(s,x){return s+x.v;},0); CASHSTOCK={cash:extractCash(rows0)||0, total:total}; }
+    if(!window.PORT || !(PORT.total>0)){ try{ await loadPortfolio(); }catch(e){} }
+    var ac=activeCashStock();
+    if(ac) CASHSTOCK=ac;
+    else if(window.PORT && PORT.total>0) CASHSTOCK={cash:PORT.cash||0, total:PORT.total};
+    else { var pt=await fetchCsv(csvUrl); var rows0=parseCSV(pt); var hold=extractHoldings(rows0); var total=(hold.items||[]).reduce(function(s,x){return s+x.v;},0); CASHSTOCK={cash:extractCash(rows0)||0, total:total}; }
   }catch(e){}
   renderAresCard(); renderBetaDash();
 }
 function toggleAlertCond(){ var e=document.getElementById("alertCond"); if(e) e.style.display=(e.style.display==="none"||!e.style.display)?"block":"none"; }
+function toggleCsHelp(){ var e=document.getElementById("csHelp"); if(e) e.style.display=(e.style.display==="none"||!e.style.display)?"block":"none"; }
+// 연금(연금저축·퇴직연금) 계좌 제외한 주식 vs 현금
+function activeCashStock(){
+  if(!window.PORT || !PORT.accounts) return null;
+  var isPen=function(nm){ return /연금/.test(nm); };
+  var stock=0, cash=0, any=false;
+  PORT.accounts.forEach(function(x){
+    if(isPen(x.t)) return;
+    var gg=PORT.byAcc && PORT.byAcc[String(x.t).replace(/\s/g,"")];
+    var sv=gg?gg.items.reduce(function(s,it){return s+(it.v||0);},0):0;
+    stock+=sv; cash+=Math.max(0,(x.v||0)-sv); any=true;
+  });
+  return any?{stock:stock, cash:cash, total:stock+cash}:null;
+}
+function renderAssetMix(){
+  var sec=document.getElementById("assetMixSec"), body=document.getElementById("assetMixBody");
+  if(!sec||!body||!window.PORT) return;
+  var cur=PORT.cur, total=PORT.total||0;
+  if(!(total>0)){ sec.style.display="none"; return; }
+  var themes=PORT.byTheme||[];
+  var find=function(nm){ for(var i=0;i<themes.length;i++){ if(themes[i].t===nm) return themes[i].v||0; } return 0; };
+  var cash=PORT.cash||0, gold=find("금"), coin=find("코인");
+  var stock=Math.max(0, total-cash-gold-coin);
+  sec.style.display="block";
+  var items=[{k:"주식",v:stock,c:"#7c5cfc"},{k:"현금",v:cash,c:"#64748b"},{k:"금",v:gold,c:"#eab308"},{k:"비트코인",v:coin,c:"#f7931a"}].filter(function(x){return x.v>0;});
+  var shortC=function(v){ var a=Math.abs(v); if(cur==="₩"){ if(a>=1e8) return (v/1e8).toFixed(2)+"억"; if(a>=1e4) return Math.round(v/1e4).toLocaleString()+"만"; } return cur+Math.round(v).toLocaleString(); };
+  var bar='<div style="display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line)">'+
+    items.map(function(x){ return '<div style="width:'+(x.v/total*100).toFixed(1)+'%;background:'+x.c+'"></div>'; }).join("")+'</div>';
+  var legend='<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin-top:11px">'+
+    items.map(function(x){ return '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px"><span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+x.c+';margin-right:6px"></span>'+x.k+'</span><span><b>'+(x.v/total*100).toFixed(1)+'%</b> <span class="sub" style="font-size:10.5px">'+shortC(x.v)+'</span></span></div>'; }).join("")+'</div>';
+  body.innerHTML=bar+legend;
+}
 function toggleAresFb(ev){ if(ev&&ev.stopPropagation) ev.stopPropagation(); var e=document.getElementById("aresFeedback"); if(e) e.style.display=(e.style.display==="none"||!e.style.display)?"block":"none"; }
 function renderAresCard(){
   var el=document.getElementById("aresCard"); if(!el) return; var shown=false;
