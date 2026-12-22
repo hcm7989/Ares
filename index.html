@@ -114,6 +114,11 @@
   .csInLeft,.csInRight{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);pointer-events:none;}
   .csInLeft{left:9px;}
   .csInRight{right:9px;}
+  .fcGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+  .fcGrid label{display:flex;flex-direction:column;font-size:11px;color:var(--sub);font-weight:700;gap:4px;}
+  .fcGrid label span{font-weight:400;}
+  .fcGrid input{font-size:15px;font-weight:700;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%;box-sizing:border-box;}
+  .fcSummary{background:var(--accent-soft);border-radius:12px;padding:12px;text-align:center;margin-bottom:10px;}
   .calbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11.5px;background:var(--fill);border-radius:12px;padding:8px 12px;margin:12px 0;text-decoration:none;color:var(--ink);}
   .calbar .cs{color:var(--sub);}
   .top.tcompact .half{padding:8px 4px;}
@@ -734,6 +739,18 @@
         <div class="ptlabels" id="fireTickLabels"></div>
         <div style="display:flex;justify-content:space-between;margin-top:4px" class="sub"><span id="firePct">—</span><span style="color:var(--sub)">🎯 30억 · 흰선=연도별 목표</span></div>
       </div>
+    </div>
+
+    <div class="sec">
+      <h2>🧮 FIRE 계산기 <span style="font-size:11px;font-weight:400;color:var(--sub)">(값을 바꾸면 자동 계산)</span></h2>
+      <div class="fcGrid">
+        <label>초기 현금 <span>(억)</span><input id="fcInit" type="number" step="0.1" value="1" inputmode="decimal" oninput="fcEdited=true;calcFire()"></label>
+        <label>연 투입금 <span>(만원)</span><input id="fcAnnual" type="number" step="100" value="5000" inputmode="numeric" oninput="calcFire()"></label>
+        <label>연평균 수익률 <span>(%)</span><input id="fcRate" type="number" step="1" value="15" inputmode="decimal" oninput="calcFire()"></label>
+        <label>기간 <span>(년)</span><input id="fcYears" type="number" step="1" value="15" inputmode="numeric" oninput="calcFire()"></label>
+      </div>
+      <div id="fcResult"></div>
+      <p class="sub" style="margin-top:8px;font-size:10.5px">매년 초 투입금을 넣고 연 수익률로 복리 성장시키는 방식입니다. 초기 현금은 현재 자산으로 자동 입력되며 직접 수정할 수 있습니다.</p>
     </div>
 
     <div class="sec">
@@ -3890,9 +3907,30 @@ function buildTickers(){
   });
 }
 // 🔥 FIRE 탭: 진행률 + 성장 시뮬레이션 차트
+var fcEdited=false;
+function calcFire(){
+  var res=document.getElementById("fcResult"); if(!res) return;
+  var g=function(id){ var v=parseFloat(document.getElementById(id).value); return isNaN(v)?0:v; };
+  var init=g("fcInit"), annual=g("fcAnnual"), rate=g("fcRate")/100;
+  var years=Math.max(1,Math.min(50,parseInt(document.getElementById("fcYears").value)||1));
+  var baseYear=2025, a=0, annW=annual*1e4, rows=[], hit=null;
+  for(var t=1;t<=years;t++){
+    a=(a + (t===1?init*1e8:annW))*(1+rate);   // 1년차: 초기현금 투입, 이후: 연 투입금
+    if(hit==null && a>=3e9) hit={yr:baseYear+t-1, t:t};
+    rows.push({yr:baseYear+t-1, invest:init+annual*(t-1)/10000, asset:a/1e8});
+  }
+  var finalA=rows[rows.length-1].asset;
+  var sum='<div class="fcSummary"><div class="sub" style="font-size:11px;margin:0">'+years+'년 후 예상 자산</div>'+
+    '<div style="font-size:30px;font-weight:800;color:var(--accent);line-height:1.1">'+finalA.toFixed(1)+'억</div>'+
+    '<div class="sub" style="font-size:11.5px;margin-top:4px">'+(hit?('🎯 30억 도달 <b style="color:var(--ink)">'+hit.yr+'년</b> ('+hit.t+'년차)'):'기간 내 30억 미달 — 기간·수익률·투입금을 조정해 보세요')+'</div></div>';
+  var tbl='<table><tr><th>연도</th><th>누적 투입</th><th>예상 자산</th></tr>'+
+    rows.map(function(r){ var on=(hit&&r.yr===hit.yr); return '<tr'+(on?' style="background:var(--accent-soft);font-weight:800"':'')+'><td>'+r.yr+'</td><td>'+r.invest.toFixed(1)+'억</td><td>'+r.asset.toFixed(2)+'억'+(on?' 🎯':'')+'</td></tr>'; }).join("")+'</table>';
+  res.innerHTML=sum+tbl;
+}
 function drawFire(){
   const target=3000000000;
   const cur=(typeof PORT!=="undefined"&&PORT&&PORT.total)?PORT.total:null;
+  { const fi=document.getElementById("fcInit"); if(fi){ if(!fcEdited && cur) fi.value=(cur/1e8).toFixed(2); calcFire(); } }
   const fc=document.getElementById("fireCur"), fb=document.getElementById("fireBar"), fp=document.getElementById("firePct"), fbp=document.getElementById("fireBigPct");
   if(fc){
     if(cur){
