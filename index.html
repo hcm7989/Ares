@@ -2876,7 +2876,7 @@ function drawHero(){
     const SB=(PORT.summ&&PORT.summ.bench)||{}; const B=(Object.keys(SB).length?SB:((PORT.history&&PORT.history.bench)||{})); const ks=["SPY","QQQ","QLD"].filter(k=>B[k]!=null);
     if(!ks.length) return "";
     const bc=v=>v<0?'var(--blue)':v>0?'var(--red)':'var(--ink)';
-    return `<div class="chip" style="padding:8px 13px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="k">2026 벤치마크 (YTD)</span><span style="display:flex;gap:10px">`+
+    return `<div class="chip" style="padding:8px 11px;margin-bottom:8px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 6px"><span class="k" style="white-space:nowrap;margin:0">벤치마크</span><span style="display:flex;gap:8px">`+
       ks.map(k=>`<span style="font-size:11px;color:var(--sub);white-space:nowrap">${k} <b style="font-size:12.5px;color:${bc(B[k])}">${B[k]>0?'+':''}${B[k].toFixed(2)}%</b></span>`).join("")+`</span></div></div>`;
   })();
   // 2026 예상자산(FIRE 25% 시나리오) 대비 현재 자산 달성률
