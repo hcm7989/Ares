@@ -324,18 +324,6 @@
 .bchip .bv{white-space:nowrap;font-size:clamp(11.5px,3.5vw,15px);font-weight:800;letter-spacing:-.5px;margin-top:3px;font-variant-numeric:tabular-nums}
 .bchip .bs{white-space:nowrap;font-size:9px;color:var(--sub);margin-top:1px;min-height:12px}
 .bchip.off{opacity:.38}.bchip.off .bv{text-decoration:line-through}
-  #acctDashSec .acctSortBar{display:flex;gap:5px}
-  .acctSortBtn{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);cursor:pointer;font-weight:600;-webkit-tap-highlight-color:transparent}
-  .acctSortBtn.on{background:var(--accent-soft);color:var(--accent);border-color:transparent}
-  .acctGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  .acctCard{background:var(--fill);border-radius:11px;padding:8px 11px}
-  .acctCardTop{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-  .acctCardName{font-size:11.5px;color:var(--sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .acctCardWt{font-size:10.5px;color:var(--sub);flex:0 0 auto;font-variant-numeric:tabular-nums}
-  .acctCardBot{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:3px}
-  .acctCardVal{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.3px;font-variant-numeric:tabular-nums}
-  .acctCardRet{font-size:12.5px;font-weight:700;flex:0 0 auto;font-variant-numeric:tabular-nums}
-  .acctCardPnl{font-size:11px;color:var(--sub);margin-top:3px;text-align:right;font-variant-numeric:tabular-nums}
   .liqCard{grid-column:1/-1;display:block;background:var(--accent-soft);padding:11px 13px;border-radius:12px}
   .liqTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .liqLabel{font-size:12.5px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:6px}
@@ -663,28 +651,17 @@
       </div>
     </div>
 
-    <div class="sec" id="acctDashSec" style="display:none">
-      <h2 class="fold" onclick="toggleCard('acctDashBody','acctDash',this)"><span>🏦 계좌 요약</span><span class="foldcaret">▸</span></h2>
-      <div id="acctDashBody" style="display:none">
-        <div id="acctSplit"></div>
-        <div style="display:flex;justify-content:flex-end;margin:2px 0 10px">
-          <div class="acctSortBar" id="acctSortBar"></div>
-        </div>
-        <div id="acctGrid" class="acctGrid"></div>
-      </div>
-    </div>
-
     <div class="sec">
-      <h2 class="fold" onclick="toggleCard('portModeBody','portmode',this)"><span>종목별 · 계좌별 · 유형별 비중</span><span class="foldcaret">▸</span></h2>
+      <h2 class="fold" onclick="toggleCard('portModeBody','portmode',this)"><span>🏦 계좌 · 종목 · 유형별 비중</span><span class="foldcaret">▸</span></h2>
       <div id="portModeBody" style="display:none">
         <div class="modetog">
-          <button id="mTick" onclick="setMode('tick')"><span class="micon">📈</span>종목별</button>
           <button id="mAcct" onclick="setMode('acct')"><span class="micon">🏦</span>계좌별</button>
+          <button id="mTick" onclick="setMode('tick')"><span class="micon">📈</span>종목별</button>
           <button id="mTheme" onclick="setMode('theme')"><span class="micon">🏷️</span>유형별</button>
         </div>
+        <div id="acctTop" style="display:none"></div>
         <div id="portVizWrap" style="display:none">
           <div class="chartbox" style="height:250px;"><canvas id="donut"></canvas></div>
-          <div id="modeSub" class="sub" style="text-align:center;margin-top:6px;"></div>
           <div id="cashInfo" style="display:none;text-align:center;margin-top:8px;font-size:13px;font-weight:700;background:var(--fill);border-radius:12px;padding:9px 10px;"></div>
           <div class="sub" style="text-align:center;font-size:10.5px;margin-top:6px;">조각을 누르면 아래 목록에서 강조됩니다</div>
         </div>
@@ -722,7 +699,6 @@
     <div class="sec">
       <h2 class="fold" onclick="toggleCard('benchBody','bench',this)"><span>내 수익률 vs SPY·QQQ·QLD <span style="font-size:11px;font-weight:400;color:var(--sub)">(2026 YTD)</span></span><span class="foldcaret">▸</span></h2>
       <div id="benchBody" style="display:none">
-        <div id="benchSheet"></div>
         <div id="benchChips" class="benchChips"></div>
         <div class="chartbox" style="height:230px;"><canvas id="benchCv"></canvas></div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
@@ -2478,6 +2454,7 @@ function setMode(m){
     const b=document.getElementById(id); if(b) b.classList.toggle("on",k===m);
   });
   const vw=document.getElementById("portVizWrap"), ls=document.getElementById("portListSec");
+  const at=document.getElementById("acctTop"); if(at) at.style.display=m==="acct"?"block":"none";
   if(vw) vw.style.display="block";
   if(ls) ls.style.display="block";
   drawPort();
@@ -2507,12 +2484,10 @@ function openNaver(q){ q=(q||"").toString().trim(); if(!q||q==="현금"||q==="�
 function drawPort(){
   if(!PORT || !portMode) return;
   const cur=PORT.cur, M=v=>cur+Number(v).toLocaleString("en-US",{maximumFractionDigits:0});
-  let data = portMode==="acct"?PORT.accounts : portMode==="tick"?PORT.byTicker : PORT.byTheme;
+  let data = portMode==="acct"?realAccounts() : portMode==="tick"?PORT.byTicker : PORT.byTheme;
   data=data.slice().sort((a,b)=>b.v-a.v);
   const mt=data.reduce((s,x)=>s+x.v,0)||1;
   const colFull=data.map((_,i)=>PAL[i%PAL.length]);
-  document.getElementById("modeSub").textContent=
-    (portMode==="acct"?"계좌 "+data.length+"개":portMode==="tick"?"종목 "+data.length+"개":"유형 "+data.length+"개")+" · 합계 "+M(mt);
   const big=[]; let etc=0;
   data.forEach(x=>{ if(x.v/mt>=0.02) big.push(x); else etc+=x.v; });
   const dd = etc>0? big.concat([{t:"기타",v:etc}]) : big;
@@ -2538,8 +2513,12 @@ function drawPort(){
       c2.restore(); }}]});
   const lt=document.getElementById("listTitle"), tb=document.getElementById("portTable");
   if(portMode==="acct"){
-    lt.innerHTML='계좌별 보유 종목 <span style="font-size:11px;font-weight:400;color:var(--sub)">(클릭해 펼치기)</span>';
-    tb.innerHTML=data.map((x,i)=>{
+    lt.innerHTML='계좌별 보유 종목 <span style="font-size:11px;font-weight:400;color:var(--sub)">(클릭해 펼치기 · 손익은 현금 포함)</span>';
+    const sbtn=(lab,key)=>`<button class="tsortbtn${acctSort===key?' on':''}" onclick="setAcctSort('${key}')">${lab}</button>`;
+    const aRet=x=>{ const r=acctStat(x).ret; return r==null?-1e9:r; };
+    const ordered=acctSort==="retDesc"?data.slice().sort((a,b)=>aRet(b)-aRet(a)):data;
+    tb.innerHTML=`<div class="tsortbar">${sbtn("금액순","value")}${sbtn("수익률순","retDesc")}</div>`+ordered.map((x)=>{
+      const i=data.indexOf(x);
       const gg=PORT.byAcc[x.t.replace(/\s/g,"")]; const items=gg?gg.items.slice().sort((a,b)=>b.v-a.v):[];
       // 계좌 원금·수익금: 시트 상단 계좌요약 블록(총 매입 금액·수익금)을 최우선으로 사용 — 종목 재합산보다 정확함.
       const fin=PORT.acctFin && PORT.acctFin[x.t.replace(/\s/g,"")];
@@ -2570,10 +2549,12 @@ function drawPort(){
         `<div class="schips">${mchip("전일",s.day)}${mchip("주",s.week)}${mchip("월",s.month)}</div></div>`+
         `<div class="sright"><div class="sval">${M(s.v)}</div><div class="sret">수익 ${chgSpan(s.ret)}</div></div></div>`).join("")+`</div>`:"";
       const caret=items.length?` <span class="caret">▸</span>`:"";
-      const retMeta = x.ret ? ` · 수익률 ${chgSpan(x.ret)} <span style="opacity:.7;font-weight:400">(현금 포함)</span>` : "";
+      const st=acctStat(x), stCol=(st.pnl!=null?st.pnl:st.ret)>=0?'var(--red)':'var(--blue)';
+      const retTxt=st.ret!=null?`${st.ret>=0?'+':''}${st.ret.toFixed(1)}%`:"";
+      const retMeta = (st.pnl==null && !retTxt) ? "" : `<div class="accmeta">손익 <b style="color:${stCol}">${st.pnl!=null?`${st.pnl>=0?'+':'−'}${cur}${Math.abs(Math.round(st.pnl)).toLocaleString("en-US")}${retTxt?` (${retTxt})`:""}`:retTxt}</b></div>`;
       return `<div class="pacc" data-i="${i}"><div class="prow" data-name="${x.t}"${items.length?` style="cursor:pointer" onclick="toggleAcc(${i})"`:""}>`+
         `<div class="accname"><span class="dot2" style="background:${colFull[i]}"></span>${x.t}${caret}</div>`+
-        `<div class="accnum"><div class="accval">${M(x.v)}</div><div class="accmeta">비중 ${(x.v/mt*100).toFixed(1)}%${retMeta}</div></div></div>${sub}</div>`;
+        `<div class="accnum"><div class="accval">${M(x.v)}</div><div class="accmeta">비중 ${(x.v/mt*100).toFixed(1)}%</div>${retMeta}</div></div>${sub}</div>`;
     }).join("");
   } else {
     lt.textContent = portMode==="tick"?"종목별 비중 (계좌 합산)":"유형별 비중";
@@ -2652,44 +2633,34 @@ function drawPort(){
     else ci.style.display="none";
   }
 }
-// ===== 계좌 요약 대시보드 (계좌 그리드 · 리밸런싱 · 하이라이트) =====
-var acctDashSort="value";
-function setAcctSort(s){ acctDashSort=s; renderAcctDash(); }
+// ===== 계좌별 탭 상단(연금·일반 비교, 즉시가용자산) · 리밸런싱 · 하이라이트 =====
+var acctSort="value";
+function setAcctSort(s){ acctSort=s; drawPort(); }
+// '2026 연초 총자산' 등 실제 계좌가 아닌 기준값 행은 제외
+function realAccounts(){
+  return (PORT.accounts||[]).filter(function(x){ var n=String(x.t).replace(/\s/g,""); return n.indexOf("연초")<0 && n.indexOf("총자산")<0; });
+}
+// 계좌 수익률(%)·손익: 시트 값 우선, 손익이 없으면 수익률로 역산
+function acctStat(x){
+  var fin=PORT.acctFin && PORT.acctFin[String(x.t).replace(/\s/g,"")], ret;
+  if(fin && fin.retPct!=null && isFinite(fin.retPct)) ret=fin.retPct;
+  else { ret=signNum(x.ret); if(isNaN(ret)) ret=null; }
+  var pnl=(x.profit!=null&&isFinite(x.profit))?x.profit:(ret!=null&&ret>-100?x.v*(ret/100)/(1+ret/100):null);
+  return {ret:ret, pnl:pnl};
+}
 function toggleLiqHelp(e){ if(e&&e.stopPropagation) e.stopPropagation(); var h=document.getElementById("liqHelp"); if(h) h.style.display=(h.style.display==="none"||!h.style.display)?"block":"none"; }
 function dashShortC(v){ var cur=PORT?PORT.cur:"₩"; var a=Math.abs(v); if(cur==="₩"){ if(a>=1e8) return (v/1e8).toFixed(2)+"억"; if(a>=1e4) return Math.round(v/1e4).toLocaleString()+"만"; } return cur+Math.round(v).toLocaleString(); }
 function renderAcctDash(){
   if(!PORT) return;
-  var sec=document.getElementById("acctDashSec"); if(!sec) return;
-  var accts=(PORT.accounts||[]).slice();
-  if(!accts.length){ sec.style.display="none"; return; }
-  sec.style.display="block";
-  var parseRet=function(x){
-    var fin=PORT.acctFin && PORT.acctFin[x.t.replace(/\s/g,"")];
-    if(fin && fin.retPct!=null && isFinite(fin.retPct)) return fin.retPct;
-    var r=signNum(x.ret);
-    return isNaN(r)?null:r;
-  };
-  // '2026 연초 총자산' 등 실제 계좌가 아닌 기준값 행은 제외
-  var norm=function(s){ return String(s).replace(/\s/g,""); };
-  accts=accts.filter(function(x){ var n=norm(x.t); return n.indexOf("연초")<0 && n.indexOf("총자산")<0; });
-  if(!accts.length){ sec.style.display="none"; return; }
-  accts.forEach(function(x){ x._ret=parseRet(x); });
-  var mt=accts.reduce(function(s,x){return s+x.v;},0)||1;
-  var arr=accts.slice();
-  if(acctDashSort==="retDesc") arr.sort(function(a,b){ return (b._ret==null?-1e9:b._ret)-(a._ret==null?-1e9:a._ret); });
-  else arr.sort(function(a,b){ return b.v-a.v; });
-  var sb=document.getElementById("acctSortBar");
-  var btn=function(lab,key){ return '<button class="acctSortBtn'+(acctDashSort===key?' on':'')+'" onclick="setAcctSort(\''+key+'\')">'+lab+'</button>'; };
-  if(sb) sb.innerHTML=btn("금액","value")+btn("수익률","retDesc");
+  var accts=realAccounts(), topEl=document.getElementById("acctTop"), html="";
   // 연금·ISA 계좌 vs 일반 계좌 금액·비율 비교
   var isPen=function(nm){ return /연금/.test(nm)||/ISA/i.test(nm)||/아이에스에이/.test(nm); };
   var penSum=0, othSum=0;
   accts.forEach(function(x){ if(isPen(x.t)) penSum+=x.v; else othSum+=x.v; });
-  var splitEl=document.getElementById("acctSplit");
-  if(splitEl){
+  if(accts.length){
     var tt=penSum+othSum||1, pP=penSum/tt*100, oP=othSum/tt*100;
     var fmt=function(v){ return PORT.cur+Math.round(v).toLocaleString("en-US"); };
-    splitEl.innerHTML='<div class="dashSubCard" style="margin-bottom:12px">'+
+    html+='<div class="dashSubCard" style="margin-bottom:8px">'+
       '<div class="dashSubHead" style="margin-bottom:10px"><span>📊 연금·ISA vs 일반 계좌</span></div>'+
       '<div class="splitRow"><div><div class="splitLab" style="color:var(--accent)">연금·ISA</div>'+
       '<div class="splitVal">'+fmt(penSum)+' <span class="splitPct">('+pP.toFixed(0)+'%)</span></div></div>'+
@@ -2700,26 +2671,11 @@ function renderAcctDash(){
   }
   // 즉시가용자산: Portfolio 탭 L16:M16 셀 값
   var liqSum=(PORT.liq!=null && isFinite(PORT.liq) && PORT.liq>0) ? PORT.liq : 0;
-  var grid=document.getElementById("acctGrid");
-  if(grid){
-    var cards=arr.map(function(x){
-      var ret=x._ret;
-      var retCol=ret==null?'var(--sub)':(ret>=0?'var(--red)':'var(--blue)');
-      var retTxt=ret==null?'—':(ret>=0?'+':'')+ret.toFixed(1)+'%';
-      var w=x.v/mt*100;
-      var pnl=(x.profit!=null&&isFinite(x.profit))?x.profit:(ret!=null?x.v*(ret/100)/(1+ret/100):null);
-      var pnlLine=(pnl!=null)?'<div class="acctCardPnl">손익 <b style="color:'+(pnl>=0?'var(--red)':'var(--blue)')+'">'+(pnl>=0?'+':'−')+PORT.cur+Math.abs(Math.round(pnl)).toLocaleString("en-US")+'</b></div>':'';
-      return '<div class="acctCard">'+
-        '<div class="acctCardTop"><span class="acctCardName">'+x.t+'</span><span class="acctCardWt">'+w.toFixed(0)+'%</span></div>'+
-        '<div class="acctCardBot"><span class="acctCardVal">'+dashShortC(x.v)+'</span><span class="acctCardRet" style="color:'+retCol+'">'+retTxt+'</span></div>'+
-        pnlLine+'</div>';
-    }).join("");
-    if(liqSum>0) cards+='<div class="acctCard liqCard">'+
+  if(liqSum>0) html+='<div class="liqCard">'+
       '<div class="liqTop"><span class="liqLabel">⚡ 즉시가용자산 <span class="qhelp" onclick="toggleLiqHelp(event)">?</span></span>'+
       '<span class="liqVal">'+PORT.cur+Math.round(liqSum).toLocaleString("en-US")+'</span></div>'+
       '<div class="liqHelp" id="liqHelp" style="display:none">포함: '+((PORT.liqNote&&String(PORT.liqNote).trim())||'미주(만)·연우·국내/유럽(진)·비트·금')+'</div></div>';
-    grid.innerHTML=cards;
-  }
+  if(topEl) topEl.innerHTML=html;
   renderHighlight();
   var topSec=document.getElementById("dashTopSec");
   if(topSec){
@@ -2871,14 +2827,6 @@ function drawHero(){
       `<div class="chR"><div class="cmini2"><span>주식수익</span><b style="color:${sc(m["주식수익"])}">${M(m["주식수익"])}</b></div>`+
       `<div class="cmini2"><span>무한매수</span><b style="color:${sc(m["무매수익"])}">${M(m["무매수익"])}</b></div></div></div>`
   ].join("");
-  const bs=document.getElementById("benchSheet");
-  if(bs) bs.innerHTML=(()=>{
-    const SB=(PORT.summ&&PORT.summ.bench)||{}; const B=(Object.keys(SB).length?SB:((PORT.history&&PORT.history.bench)||{})); const ks=["SPY","QQQ","QLD"].filter(k=>B[k]!=null);
-    if(!ks.length) return "";
-    const bc=v=>v<0?'var(--blue)':v>0?'var(--red)':'var(--ink)';
-    return `<div class="chip" style="padding:8px 11px;margin-bottom:8px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 6px"><span class="k" style="white-space:nowrap;margin:0">벤치마크</span><span style="display:flex;gap:8px">`+
-      ks.map(k=>`<span style="font-size:11px;color:var(--sub);white-space:nowrap">${k} <b style="font-size:12.5px;color:${bc(B[k])}">${B[k]>0?'+':''}${B[k].toFixed(2)}%</b></span>`).join("")+`</span></div></div>`;
-  })();
   // 2026 예상자산(FIRE 25% 시나리오) 대비 현재 자산 달성률
   const FIRE2026=2.12e8;
   const fpEl=document.getElementById("fireProg");
@@ -3059,7 +3007,7 @@ function toggleCard(bodyId, chartKey, hEl){
   if(open){
     const ch = chartKey==="asset"?assetChart : chartKey==="monthly"?monthlyChart : null;
     if(ch) setTimeout(()=>{ try{ ch.resize(); }catch(e){} },60);
-    if(chartKey==="portmode" && !portMode){ setMode("tick"); }
+    if(chartKey==="portmode" && !portMode){ setMode("acct"); }
     if(chartKey==="bench"){ try{ drawBench(); }catch(e){ const n=document.getElementById("benchNote"); if(n) n.textContent="그래프 오류: "+e.message; } }
     if(chartKey==="quote"){ try{ if(typeof loadMap==="function") loadMap(); }catch(e){} }
   }
