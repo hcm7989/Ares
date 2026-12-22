@@ -1,6 +1,6 @@
 {
-  "name": "DIP ALERT",
-  "short_name": "DIP ALERT",
+  "name": "Ha Folio",
+  "short_name": "Ha Folio",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

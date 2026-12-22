@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>DIP ALERT</title>
+<title>Ha Folio</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#6c4cf1">
-<meta name="apple-mobile-web-app-title" content="DIP ALERT">
+<meta name="apple-mobile-web-app-title" content="Ha Folio">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{--bg:#edf0fb;--card:#fff;--ink:#191f28;--sub:#8b95a1;--line:#e5e8eb;--fill:#f2f4f6;
@@ -345,7 +345,7 @@
 </style>
 </head>
 <body>
-  <header><h1>📈 DIP ALERT</h1>
+  <header><h1>📈 Ha Folio</h1>
     <div style="display:flex;align-items:center;gap:8px;">
       <span id="clock" class="sub"></span>
       <div class="themesw" id="themesw">
@@ -3144,7 +3144,7 @@ function enableNotif(){
   Notification.requestPermission().then(p=>{
     const b=document.getElementById("notifBtn");
     if(b) b.textContent = p==="granted" ? "🔔 알림 켜짐" : "🔔 알림 꺼짐";
-    if(p==="granted"){ try{ new Notification("DIP ALERT", {body:"신호 알림이 켜졌습니다."}); }catch(e){} }
+    if(p==="granted"){ try{ new Notification("Ha Folio", {body:"신호 알림이 켜졌습니다."}); }catch(e){} }
   });
 }
 
@@ -3164,7 +3164,7 @@ function renderSignal(){
   el.className="signal "+cls;
   el.textContent=txt;
   if((cls==="buy"||cls==="sell") && cls!==lastSigState && notifReady()){
-    try{ new Notification("DIP ALERT — "+(cls==="buy"?"매수 신호":"과열 경계"), {body:txt}); }catch(e){}
+    try{ new Notification("Ha Folio — "+(cls==="buy"?"매수 신호":"과열 경계"), {body:txt}); }catch(e){}
   }
   lastSigState=cls;
 }
