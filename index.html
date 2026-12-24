@@ -384,11 +384,12 @@
 
   <div class="sec" id="aresCard" style="margin:0 0 12px;display:none">
     <h2 style="font-size:15px;margin:0 0 10px">🛡️ 투자 현황 <span class="sub" style="font-size:10px;font-weight:400">· 연금 제외</span> <span class="qhelp" onclick="toggleCsHelp()" style="width:15px;height:15px;font-size:9px;line-height:15px">?</span></h2>
-    <div class="csBar">
+    <div role="button" tabindex="0" aria-expanded="false" aria-controls="csNeed" onclick="toggleCsNeed(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCsNeed(this)}" style="cursor:pointer;padding:8px 0;margin:-8px 0"><div class="csBar">
       <div id="csStockSeg"></div><div id="csCashSeg"></div><div class="csTarget"></div>
       <span class="csInLeft">주식 <b id="csStock">—</b></span>
       <span class="csInRight">현금 <b id="csCash">—</b></span>
-    </div>
+    </div></div>
+    <div id="csNeed" style="display:none;font-size:12px;margin-top:6px"></div>
     <div id="csHelp" class="sub" style="display:none;text-align:center;font-size:10px;margin-top:3px">세로선 = 목표(주식 70 : 현금 30) · 연금저축·퇴직연금 계좌 제외 기준</div>
     <div style="display:flex;gap:10px;margin-top:12px">
       <div style="flex:1;background:var(--fill);border-radius:12px;padding:10px 12px;text-align:center">
@@ -3811,6 +3812,8 @@ async function loadAresCard(){
 }
 function toggleAlertCond(){ var e=document.getElementById("alertCond"); if(e) e.style.display=(e.style.display==="none"||!e.style.display)?"block":"none"; }
 function toggleCsHelp(){ var e=document.getElementById("csHelp"); if(e) e.style.display=(e.style.display==="none"||!e.style.display)?"block":"none"; }
+// 투자현황 막대를 누르면 현재 주식·현금 금액과 목표 비중까지 옮길 금액 표시
+function toggleCsNeed(bar){ var e=document.getElementById("csNeed"); if(!e||!e.textContent) return; var open=e.style.display==="none"; e.style.display=open?"block":"none"; bar.setAttribute("aria-expanded",open); }
 // 연금(연금저축·퇴직연금) 계좌 제외한 주식 vs 현금
 function activeCashStock(){
   if(!window.PORT || !PORT.accounts) return null;
@@ -3924,6 +3927,11 @@ function renderAresCard(){
     var cashPct=CASHSTOCK.cash/CASHSTOCK.total*100, stockPct=100-cashPct;
     document.getElementById("csCash").textContent=cashPct.toFixed(1)+"%";
     document.getElementById("csStock").textContent=stockPct.toFixed(1)+"%";
+    var man=function(v){ var t=dashShortC(v); return /[억만]$/.test(t)?t+"원":t; };
+    var move=CASHSTOCK.total*MIX_TARGET/100-CASHSTOCK.cash, mix=(100-MIX_TARGET)+" : "+MIX_TARGET;
+    document.getElementById("csNeed").innerHTML=
+      '<div style="display:flex;justify-content:space-between"><span>주식 <b>'+man(CASHSTOCK.total-CASHSTOCK.cash)+'</b></span><span>현금 <b>'+man(CASHSTOCK.cash)+'</b></span></div>'+
+      '<div style="text-align:center;margin-top:4px">'+(Math.abs(move)<5e3?'목표 '+mix+' 달성':(move>0?'주식 → 현금 ':'현금 → 주식 ')+'<b style="color:var(--accent)">'+man(Math.abs(move))+'</b> 옮기면 '+mix)+'</div>';
     document.getElementById("csStockSeg").style.cssText="width:"+stockPct.toFixed(1)+"%;background:var(--accent)";
     document.getElementById("csCashSeg").style.cssText="width:"+cashPct.toFixed(1)+"%;background:var(--amber)";
   }
